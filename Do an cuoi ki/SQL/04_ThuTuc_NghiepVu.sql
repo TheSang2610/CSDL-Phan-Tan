@@ -3,7 +3,8 @@
    ----------------------------------------------------------------------------
    FILE 04 : THỦ TỤC NGHIỆP VỤ CỤC BỘ TẠI MỖI SITE
 
-   CHẠY TẠI : CẢ BA instance - MIGNON\KHO_A , MIGNON\KHO_B , MIGNON\KHO_C
+   CHẠY TẠI : CẢ BA instance - Mignon\KHO_A , Admin-PC\KHO_B , GiaBinh\KHO_C
+              (chạy 1 máy để tập: MIGNON\KHO_A , MIGNON\KHO_B , MIGNON\KHO_C)
               (nhớ chọn đúng database KhoA / KhoB / KhoC trước khi chạy)
 
    Script này KHÔNG cần sửa gì giữa 3 site. Thủ tục tự nhận biết mình đang
@@ -158,7 +159,7 @@ GO
    Điểm mấu chốt: dòng SELECT ... WITH (UPDLOCK, HOLDLOCK) đặt KHÓA CẬP NHẬT
    ngay lúc ĐỌC để kiểm tra tồn. Nếu chỉ SELECT thường rồi mới UPDATE thì hai
    phiên chạy đồng thời sẽ cùng đọc được số tồn cũ và cùng cho phép xuất -
-   lỗi LOST UPDATE. Tình huống này được demo đầy đủ trong file 07.
+   lỗi LOST UPDATE. Tình huống này được demo đầy đủ trong file 08 (kịch bản C1, C2).
    ---------------------------------------------------------------------------- */
 IF OBJECT_ID('dbo.sp_XuatKho', 'P') IS NOT NULL DROP PROCEDURE dbo.sp_XuatKho;
 GO

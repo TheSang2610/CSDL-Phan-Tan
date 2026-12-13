@@ -39,8 +39,8 @@
    Quan hệ toàn cục TonKho bị cắt thành 3 mảnh nằm ở 3 máy khác nhau:
 
         TonKho_A = σ(MaKho='KHO_A')(TonKho)   nằm tại Mignon\KHO_A
-        TonKho_B = σ(MaKho='KHO_B')(TonKho)   nằm tại Mignon\KHO_B
-        TonKho_C = σ(MaKho='KHO_C')(TonKho)   nằm tại Mignon\KHO_C
+        TonKho_B = σ(MaKho='KHO_B')(TonKho)   nằm tại máy Admin-PC (link [Mignon\KHO_B])
+        TonKho_C = σ(MaKho='KHO_C')(TonKho)   nằm tại máy GiaBinh  (link [Mignon\KHO_C])
 
    Phép TÁI THIẾT (reconstruction) của phân mảnh ngang là hợp:
 

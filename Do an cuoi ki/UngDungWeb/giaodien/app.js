@@ -226,7 +226,10 @@ async function chupTruocSau(maVT, nhan) {
 async function chuyen(gayLoi) {
   const maVT = $('chuyenVT').value;
   const than = { o: 'kqChuyen', ss: 'soSanh' };
-  $(than.ss).innerHTML = await chupTruocSau(maVT, 'Tồn kho TRƯỚC khi điều chuyển');
+  // Chụp tồn đi qua cả 3 máy: 1 máy rớt mạng thì vẫn phải chạy giao tác A↔đích
+  const chup = (tieuDe) => chupTruocSau(maVT, tieuDe)
+    .catch(e => `<p class="ghichu">${tieuDe}: không chụp được tồn 3 kho (${e.message})</p>`);
+  $(than.ss).innerHTML = await chup('Tồn kho TRƯỚC khi điều chuyển');
   bao(than.o, 'tin', gayLoi ? 'Đang chạy giao tác sẽ hỏng giữa chừng…' : 'Đang chạy giao tác phân tán…');
 
   try {
@@ -246,13 +249,16 @@ async function chuyen(gayLoi) {
   } catch (err) {
     bao(than.o, gayLoi ? 'tin' : 'loi',
       gayLoi ? 'Giao tác đã hỏng giữa chừng — đúng như mong đợi' : 'Điều chuyển bị từ chối',
-      `<code>${err.message}</code><br><br>Kho nguồn đã bị trừ và phiếu đã được ghi `
-      + `trước khi lỗi xảy ra, nhưng <b>MS DTC đã quay lui cả hai máy chủ</b>. `
-      + `Hai bảng dưới chứng minh điều đó: tồn kho trước và sau y hệt nhau, `
-      + `không một đơn vị hàng nào bị mất.`);
+      `<code>${err.message}</code><br><br>` + (gayLoi
+        ? `Kho nguồn đã bị trừ và phiếu đã được ghi trước khi lỗi xảy ra, nhưng `
+          + `<b>MS DTC đã quay lui cả hai máy chủ</b>. Hai bảng dưới chứng minh điều đó: `
+          + `tồn kho trước và sau y hệt nhau, không một đơn vị hàng nào bị mất.`
+        // T2: bị chặn ngay ở bước kiểm tra tồn (UPDLOCK), chưa trừ gì cả
+        : `Giao tác bị hủy ngay ở bước kiểm tra, chưa ghi gì vào hai máy chủ. `
+          + `Hai bảng dưới cho thấy tồn kho giữ nguyên.`));
   }
 
-  $(than.ss).innerHTML += await chupTruocSau(maVT, 'Tồn kho SAU khi điều chuyển');
+  $(than.ss).innerHTML += await chup('Tồn kho SAU khi điều chuyển');
   taiTonKho();
 }
 
@@ -272,6 +278,26 @@ async function taiLichSu() {
     { ten: 'Ghi chú', khoa: 'GhiChu' },
   ], ds);
 }
+
+/* ------------------- trạng thái kết nối 3 máy (10 s/lần) ------------------- */
+async function taiKetNoi() {
+  try {
+    const ds = await goi('/api/ketnoi');
+    const soOn = ds.filter(x => x.online).length;
+    $('ketNoi').innerHTML = `<b>${soOn}/${ds.length} máy online</b>` + ds.map(x =>
+      `<span class="may ${x.online ? 'on' : 'off'}" title="${x.linkedServer} → ${x.diaChi}${x.loi ? '\n' + x.loi.replaceAll('"', "'") : ''}">
+         <i></i>${x.site}${x.tramNay ? ' (trạm này)' : ''} · ${x.online ? 'ONLINE ' + x.ms + ' ms' : 'OFFLINE'}
+         <small>${x.diaChi}</small></span>`).join('') +
+      `<small>cập nhật ${new Date().toLocaleTimeString('vi-VN')}</small>`;
+  } catch (e) {
+    // fetch hỏng = server.js đã tắt, chưa biết gì về 3 kho; lỗi khác = SQL tại chỗ báo lỗi
+    $('ketNoi').innerHTML = `<span class="may off"><i></i>${e instanceof TypeError
+      ? 'Server web trạm đã tắt (cửa sổ CHAY_KHO_x.bat) — chưa kiểm tra được 3 kho. Chạy lại file .bat, trang tự hồi phục sau 10 giây'
+      : 'Không kiểm tra được kết nối: ' + e.message}</span>`;
+  }
+}
+taiKetNoi();
+setInterval(taiKetNoi, 10000);
 
 /* --------------------------------- tab ------------------------------------ */
 document.querySelectorAll('.tab').forEach(t => {

@@ -38,12 +38,12 @@ function chuongIII() {
     no(3, '**Mở tường lửa** cho các cổng đó, cho cổng UDP 1434 của SQL Server Browser, và cho dịch vụ **MS DTC** — thiếu MS DTC thì giao tác phân tán giữa hai máy không chạy được.'),
     tabCap('Cổng TCP được gán cho ba thể hiện', 'III'),
     table(
-      ['Site', 'Thể hiện', 'Cổng TCP', 'Vai trò'],
+      ['Site', 'Máy / IP ZeroTier', 'Thể hiện', 'Cổng TCP', 'Vai trò'],
       [
-        ['S1', 'MIGNON\\KHO_A', '1440', 'Kho Trung tâm — Publisher + Distributor'],
-        ['S2', 'MIGNON\\KHO_B', '1441', 'Kho Miền Bắc — Subscriber'],
-        ['S3', 'MIGNON\\KHO_C', '1442', 'Kho Miền Nam — Subscriber'],
-      ], [8, 24, 14, 54]),
+        ['S1', 'Mignon — 10.91.229.18', 'Mignon\\KHO_A', '1440', 'Kho Trung tâm — Publisher + Distributor'],
+        ['S2', 'Admin-PC — 10.91.229.252', 'Admin-PC\\KHO_B', '1441', 'Kho Miền Bắc — Subscriber'],
+        ['S3', 'GiaBinh — 10.91.229.121', 'GiaBinh\\KHO_C', '1442', 'Kho Miền Nam — Subscriber'],
+      ], [7, 26, 20, 11, 36]),
     p('Việc kiểm chứng đường truyền được thực hiện bằng khung nhìn hệ thống `sys.dm_exec_connections`. Khi kết nối theo tên thể hiện trong cùng một máy, cột `net_transport` cho giá trị **Shared memory**; khi kết nối qua địa chỉ IP ảo, cột này cho giá trị **TCP** kèm đúng địa chỉ ảo — đó là bằng chứng bằng số liệu rằng dữ liệu thật sự đi qua mạng.'),
 
     p('Ba việc trên được gộp vào một tập lệnh PowerShell chạy một lần với quyền quản trị, nhờ đó lặp lại được y hệt trên máy của từng thành viên mà không sợ sót bước hay gõ nhầm cổng.'),
@@ -69,7 +69,7 @@ function chuongIII() {
     pageBreak(),
     h2('3. Cài đặt SQL Server'),
     p('Nhóm cài **SQL Server 2022 Developer Edition** — bản miễn phí có đầy đủ tính năng của bản Enterprise, khác với bản Express vốn **không hỗ trợ Replication làm Publisher**, tức là không dùng được cho đồ án này.'),
-    p('Quá trình cài đặt được lặp lại **ba lần** để tạo ba thể hiện độc lập trên cùng một máy. Mỗi thể hiện có dịch vụ Windows riêng, SQL Server Agent riêng, thư mục dữ liệu riêng và cổng mạng riêng.'),
+    p('Quá trình triển khai gồm hai giai đoạn. **Giai đoạn phát triển:** nhóm trưởng cài lặp lại **ba lần** trên máy Mignon để có đủ ba thể hiện KHO_A, KHO_B, KHO_C, dùng viết và kiểm thử tập lệnh khi chưa đủ ba máy. Các ảnh dưới đây chụp ở giai đoạn này. **Giai đoạn triển khai thật:** hai thành viên còn lại cài đúng các bước trên máy của mình — máy Admin-PC cài thể hiện KHO_B, máy GiaBinh cài thể hiện KHO_C — rồi phục hồi cơ sở dữ liệu của kho tương ứng. Từ đó mỗi site là một máy vật lý riêng; mục 2 ở trên đã chứng minh điều này bằng ba tên máy khác nhau. Mỗi thể hiện có dịch vụ Windows riêng, SQL Server Agent riêng, thư mục dữ liệu riêng và cổng mạng riêng.'),
 
     ...fig(I + 'KHO A\\Screenshot 2026-09-12 164629.png', 'Chọn phiên bản Developer — miễn phí và đầy đủ tính năng', 'III', { width: 470 }),
     ...fig(I + 'KHO A\\Screenshot 2026-09-12 165024.png', 'Chọn tính năng cài đặt. Bắt buộc tích SQL Server Replication, thiếu mục này là không làm được nhân bản', 'III', { width: 470 }),
@@ -81,7 +81,7 @@ function chuongIII() {
     ...fig(I + 'KHO A\\Screenshot 2026-09-12 165330.png', 'Thư mục dữ liệu riêng của từng thể hiện', 'III', { width: 470 }),
     ...fig(I + 'KHO A\\Screenshot 2026-09-12 165649.png', 'Cài đặt thể hiện KHO_A hoàn tất, cả Database Engine và Replication đều Succeeded', 'III', { width: 470 }),
     ...fig(I + 'KHO B\\Screenshot 2026-09-12 170014.png', 'Cài thể hiện thứ hai. Bảng Installed instances đã có KHO_A, chọn Perform a new installation để tạo thêm thể hiện mới', 'III', { width: 470 }),
-    ...fig(I + 'KHO C\\Screenshot 2026-09-12 171726.png', 'Cài thể hiện thứ ba KHO_C. Bảng dưới cho thấy KHO_A và KHO_B đã tồn tại — ba thể hiện chạy song song trên cùng một máy', 'III', { width: 470 }),
+    ...fig(I + 'KHO C\\Screenshot 2026-09-12 171726.png', 'Cài thể hiện thứ ba KHO_C ở giai đoạn phát triển. Bảng dưới cho thấy KHO_A và KHO_B đã tồn tại trên cùng máy Mignon', 'III', { width: 470 }),
     ...fig(I + 'KHO C\\Screenshot 2026-09-12 172340.png', 'Hoàn tất cài đặt cả ba thể hiện', 'III', { width: 470 }),
     ...fig(A + '3.3_CaiDat_SQLServer\\99_SSMS_3Instance.png', 'Ba thể hiện hiện diện cùng lúc trong Object Explorer của SSMS — hình ảnh đại diện cho toàn bộ hệ thống phân tán', 'III'),
 
@@ -391,7 +391,7 @@ function chuongIV() {
     table(
       ['Yêu cầu', 'Cách đáp ứng', 'Kết quả kiểm chứng'],
       [
-        ['Có từ 2 đến 4 site', 'Ba thể hiện SQL Server độc lập', 'Ba dịch vụ riêng, ba Agent riêng, ba cổng riêng'],
+        ['Có từ 2 đến 4 site', 'Ba máy vật lý Mignon, Admin-PC, GiaBinh nối qua ZeroTier', 'OPENQUERY trả về ba tên máy khác nhau; mỗi site một thể hiện, một Agent, một cổng riêng'],
         ['Ít nhất một phép phân mảnh', 'Phân mảnh ngang **nguyên thủy** và **dẫn xuất**', '10 + 7 + 7 = 24 dòng; 0 dòng trùng giữa các mảnh'],
         ['Ít nhất một nhân bản', 'Transactional Replication ba bảng danh mục', 'Ba site cùng vân tay 347490305'],
         ['Ít nhất một giao tác phân tán', 'sp_DieuChuyenVatTu qua MS DTC', 'T1 thành công, T2 và T3 quay lui sạch'],

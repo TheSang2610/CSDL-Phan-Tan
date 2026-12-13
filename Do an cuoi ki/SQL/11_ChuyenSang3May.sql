@@ -6,7 +6,7 @@
    Dùng khi đem KHO_B sang máy bạn thứ nhất, KHO_C sang máy bạn thứ hai,
    ba máy nối nhau qua mạng riêng ảo ZeroTier.
 
-   ĐỌC KÈM: HUONG_DAN_TRIEN_KHAI_3_MAY_THAT.md  (các bước ngoài SQL)
+   ĐỌC KÈM: HUONG_DAN_NGAY_DEMO.md  (các bước ngoài SQL)
 
    ----------------------------------------------------------------------------
    Ý TƯỞNG CỐT LÕI - VÌ SAO KHÔNG PHẢI SỬA 10 SCRIPT KIA
@@ -269,7 +269,7 @@ BEGIN CATCH
     PRINT N'✘ THẤT BẠI: ' + ERROR_MESSAGE();
     PRINT N'';
     PRINT N'   Lỗi hay gặp nhất ở bước này là MS DTC chưa mở cho mạng.';
-    PRINT N'   Xem mục "Cấu hình MS DTC" trong HUONG_DAN_TRIEN_KHAI_3_MAY_THAT.md';
+    PRINT N'   Xem GIAI ĐOẠN 1B "Bật MS DTC" trong HUONG_DAN_NGAY_DEMO.md';
 END CATCH
 GO
 

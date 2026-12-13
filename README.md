@@ -23,9 +23,9 @@ Ba site độc lập, mỗi site một instance SQL Server 2022 Developer Editio
 
 | Site | Instance | Database | Cổng | Vai trò |
 |---|---|---|---|---|
-| S1 | `MIGNON\KHO_A` | `KhoA` | 1440 | Kho Trung tâm — **Publisher + Distributor** |
-| S2 | `MIGNON\KHO_B` | `KhoB` | 1441 | Kho Miền Bắc — Subscriber |
-| S3 | `MIGNON\KHO_C` | `KhoC` | 1442 | Kho Miền Nam — Subscriber |
+| S1 | `Mignon\KHO_A` (máy Mignon, 10.91.229.18) | `KhoA` | 1440 | Kho Trung tâm — **Publisher + Distributor** |
+| S2 | `Admin-PC\KHO_B` (máy Admin-PC, 10.91.229.252) | `KhoB` | 1441 | Kho Miền Bắc — Subscriber |
+| S3 | `GiaBinh\KHO_C` (máy GiaBinh, 10.91.229.121) | `KhoC` | 1442 | Kho Miền Nam — Subscriber |
 
 **Phân mảnh ngang nguyên thủy** — `TonKho`, `PhieuNhap`, `PhieuXuat` cắt theo `MaKho`, cưỡng chế bằng `CHECK (MaKho = 'KHO_x')`.
 
@@ -84,22 +84,16 @@ Toàn bộ nằm trong `Do an cuoi ki/SQL/`.
 
 | File | Nội dung |
 |---|---|
-| `Do an cuoi ki/00_ThietKe_HeThong.md` | Thiết kế 13 mục: tần suất truy cập, phân mảnh, lược đồ ánh xạ, định vị |
-| `Do an cuoi ki/00_CHECKLIST_YEU_CAU.md` | Đối chiếu từng mục đề cương với việc đã làm |
-| `Do an cuoi ki/HUONG_DAN_CAI_DAT_3_INSTANCE.md` | Cài 3 instance từ đầu |
-| `Do an cuoi ki/HUONG_DAN_ZEROTIER_3MAY.md` | Mục 3.1 VPN + 3.2 link mạng giữa các server |
-| `Do an cuoi ki/HUONG_DAN_SSMS_VA_CHUP_ANH.md` | Kết nối SSMS và chụp ảnh minh chứng |
+| `Do an cuoi ki/BaoCao_DoAn_CSDLPhanTan.docx` | Báo cáo đồ án (bản nộp) |
+| `Do an cuoi ki/ThuyetTrinh_Nhom02_QuanLyKhoVatTu.pptx` | Slide thuyết trình |
+| `Do an cuoi ki/DEMO_VA_TRUY_VAN_BAT_BUOC.md` | **Cầm theo hôm demo.** Thứ tự demo trên web kèm lời nói, 11 câu SQL bắt buộc phải thuộc, xử lý sự cố |
+| `Do an cuoi ki/HOC_DOC_LUONG_VA_TRA_LOI_SQL.md` | Học luồng web → thủ tục → Linked Server, câu hỏi thầy hay hỏi |
+| `Do an cuoi ki/HUONG_DAN_NGAY_DEMO.md` | Ráp ba máy: ZeroTier, phục hồi CSDL, MS DTC, script 11 |
+| `Do an cuoi ki/GUI_CHO_BAN_KHO_B.md` · `GUI_CHO_BAN_KHO_C.md` | Hướng dẫn riêng cho máy Kho B, Kho C |
+| `Do an cuoi ki/00_ThietKe_HeThong.md` | Thiết kế: tần suất truy cập, phân mảnh, lược đồ ánh xạ, định vị |
 | `Do an cuoi ki/AnhChup/` | Ảnh minh chứng theo từng mục báo cáo |
 
-### Triển khai lên ba máy vật lý
-
-| File | Dùng khi nào |
-|---|---|
-| `HUONG_DAN_TRIEN_KHAI_3_MAY_THAT.md` | **Đọc trước.** Kế hoạch hai giai đoạn: chuẩn bị ở nhà và ráp máy trên lớp |
-| `GUI_CHO_BAN_KHO_B.pdf` · `GUI_CHO_BAN_KHO_C.pdf` | Gửi cho hai bạn để họ cài SQL Server ở nhà. Mỗi bản đã điền sẵn tên instance và cổng riêng |
-| `HUONG_DAN_NGAY_DEMO.pdf` | **Cầm theo hôm demo.** Sổ tay 10 trang theo trình tự thời gian, kèm lời thoại khi trình bày |
-| `SQL/11_ChuyenSang3May.sql` | Đổi địa chỉ Linked Server sang IP ảo. Chỉ sửa 4 dòng, mười script kia giữ nguyên |
-| `HUONG_DAN_ZEROTIER_3MAY.md` | Chi tiết riêng phần mạng ảo và ảnh mục 3.1, 3.2 |
+Cần bản Word/PDF của một file `.md`: `node "Do an cuoi ki/ScriptSinhBaoCao/md2docx.js" <file.md>`.
 
 ### Đưa dữ liệu về trạng thái cũ
 

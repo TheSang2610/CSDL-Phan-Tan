@@ -41,6 +41,15 @@ body {
 .thongso div span { display: block; opacity: .75; font-size: 11px; }
 .thongso div b { font-weight: 600; }
 
+/* ---------------- trạng thái 3 máy ---------------- */
+.ketnoi { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; font-size: 13px; }
+.ketnoi small { opacity: .75; }
+.ketnoi .may { background: rgba(255,255,255,.15); padding: 3px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.ketnoi .may i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.ketnoi .on i { background: #3fb950; box-shadow: 0 0 6px #3fb950; }
+.ketnoi .off { background: #b42318; }
+.ketnoi .off i { background: #fff; }
+
 /* ---------------- thanh tab ---------------- */
 #thanhTab {
   background: var(--the);

@@ -52,6 +52,34 @@ app.get('/api/site', tuyen(async () => {
   return { ...tt, maSite: SITE, tenMau: site.mau };
 }));
 
+/* Trạng thái 3 máy: trạm này + mỗi Linked Server. Gọi sp_testlinkedserver song
+   song; máy tắt/rớt ZeroTier thì SQL chờ tới ~20 s mới báo lỗi, nên cắt ở 8 s (lần nối đầu có thể mất ~5 s).   */
+async function thuLink(ten) {
+  const req = pool.request();
+  const t0 = Date.now();
+  let hen;
+  try {
+    await Promise.race([
+      req.input('ten', ten).query('EXEC sys.sp_testlinkedserver @ten'),
+      new Promise((_, loi) => { hen = setTimeout(() => { req.cancel(); loi(new Error('Quá 8 giây không phản hồi')); }, 8000); }),
+    ]);
+    return { online: true, ms: Date.now() - t0 };
+  } catch (e) {
+    return { online: false, ms: Date.now() - t0, loi: e.message.split('\n')[0] };
+  } finally { clearTimeout(hen); }
+}
+
+app.get('/api/ketnoi', tuyen(async () => {
+  const links = await truyVan(`SELECT name, data_source FROM sys.servers WHERE is_linked = 1 ORDER BY name`);
+  const ketQua = await Promise.all(links.map(async l => ({
+    site: (l.name.toUpperCase().match(/KHO_[ABC]/) || [l.name])[0],
+    linkedServer: l.name, diaChi: l.data_source, ...(await thuLink(l.name)),
+  })));
+  // trạm đang chạy: đã trả lời được câu truy vấn này thì chắc chắn online
+  return [{ site: SITE, linkedServer: '(trạm này)', diaChi: csdl.server + ':' + csdl.port, online: true, ms: 0, tramNay: true },
+          ...ketQua].sort((a, b) => a.site.localeCompare(b.site));
+}));
+
 app.get('/api/tonkho', tuyen(() =>
   truyVan(`SELECT t.MaVT, v.TenVT, v.DonViTinh, t.SoLuong, v.DonGia,
                   CAST(t.SoLuong * v.DonGia AS DECIMAL(18,0)) AS GiaTriTon,

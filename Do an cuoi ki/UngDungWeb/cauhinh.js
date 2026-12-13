@@ -13,7 +13,7 @@
 
    Đặt thêm biến DIACHI là IP ảo ZeroTier của máy đang chạy, ví dụ:
 
-        set SITE=KHO_B && set DIACHI=10.91.229.51 && node server.js
+        set SITE=KHO_B && set DIACHI=10.91.229.252 && node server.js
 
    Không đặt thì mặc định 'localhost' - đúng cho trường hợp ba thể hiện nằm
    chung một máy.

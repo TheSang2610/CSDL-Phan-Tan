@@ -9,8 +9,8 @@
    ⚠️  CHẠY TRÊN CẢ BA SITE - KHÔNG SỬA GÌ
 
        Mignon\KHO_A   ->  USE KhoA  ->  F5
-       Mignon\KHO_B   ->  USE KhoB  ->  F5
-       Mignon\KHO_C   ->  USE KhoC  ->  F5
+       Admin-PC\KHO_B ->  USE KhoB  ->  F5      (tập 1 máy: Mignon\KHO_B)
+       GiaBinh\KHO_C  ->  USE KhoC  ->  F5      (tập 1 máy: Mignon\KHO_C)
 
    ----------------------------------------------------------------------------
    VÌ SAO CẦN THÊM FILE NÀY

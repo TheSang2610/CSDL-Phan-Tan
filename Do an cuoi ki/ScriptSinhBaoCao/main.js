@@ -6,7 +6,7 @@ const {
 } = require('docx');
 
 const H = require('./helper');
-const { p, h1, h2, h3, li, no, code, table, pageBreak, blank } = H;
+const { p, h1, h2, h3, li, no, code, table, tabCap, pageBreak, blank } = H;
 const { chuongI, chuongII } = require('./noidung12');
 const { chuongIII, chuongIV } = require('./noidung34');
 
@@ -14,7 +14,7 @@ const FONT = 'Times New Roman';
 
 // ============================ THÔNG TIN CẦN ĐIỀN ============================
 const TT = {
-  truong1: 'BỘ THÔNG TIN VÀ TRUYỀN THÔNG',
+  truong1: 'BỘ KHOA HỌC VÀ CÔNG NGHỆ',
   truong2: 'HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG',
   detai: 'QUẢN LÝ KHO VẬT TƯ ĐA CHI NHÁNH',
   detaiPhu: 'HỆ CƠ SỞ DỮ LIỆU PHÂN TÁN TRÊN BA SITE',
@@ -28,7 +28,7 @@ const TT = {
     ['4.', 'Hoàng Gia Bình',    'N23DVCN007', 'Thành viên'],
     ['5.', 'Nguyễn Minh Khoa',  'N23DVCN030', 'Thành viên'],
   ],
-  diadiem: 'TP.HCM, tháng 9 / 2026',
+  diadiem: 'TP.HCM, tháng 12/2026',
 };
 // ===========================================================================
 
@@ -192,6 +192,21 @@ const taiLieu = [
   })),
 ];
 
+// Slide 0 mục 19: bảng phân công phải nằm ở TRANG CUỐI CÙNG của báo cáo
+const phanCong = H.dayChuThichXuongDuoi([
+  pageBreak(),
+  h1('BẢNG PHÂN CÔNG CÔNG VIỆC'),
+  p('Nhóm 2 — Đề tài 2: Quản lý kho vật tư đa chi nhánh. Mỗi thành viên phụ trách một phần và cùng tham gia kiểm thử, chụp ảnh minh chứng trên ba máy thật.'),
+  tabCap('Bảng phân công công việc của các thành viên nhóm 2'),
+  table(['STT', 'Họ tên', 'MSSV', 'Công việc phụ trách', 'Mức độ hoàn thành'], [
+    ['1', 'Nguyễn Thế Sang (trưởng nhóm)', 'N23DVCN050', 'Điều phối nhóm; site S1 KHO_A (Publisher + Distributor); Linked Server; Transactional Replication danh mục; giao tác phân tán 2PC điều chuyển vật tư; phần mềm ứng dụng web cho các trạm; tổng hợp báo cáo', '100%'],
+    ['2', 'Nguyễn Thanh Sang', 'N23DVCN051', 'Site S2 KHO_B (Subscriber); cài đặt SQL Server, mở TCP/IP, tường lửa, MS DTC; bốn kịch bản điều khiển tương tranh C1–C4 (lost update, khóa bi quan, khóa lạc quan, deadlock)', '100%'],
+    ['3', 'Thái Thanh Vũ', 'N23DVCN064', 'Site S3 KHO_C (Subscriber); truy vấn phân tán, tồn kho toàn hệ thống, thống kê; kiểm tra phân mảnh và nhân bản', '100%'],
+    ['4', 'Hoàng Gia Bình', 'N23DVCN007', 'Chương I–II: đặt vấn đề, phân tích chức năng, bảng tần suất truy cập, mô hình thực thể liên kết, lược đồ phân mảnh, định vị, ánh xạ, kiến trúc hệ thống', '100%'],
+    ['5', 'Nguyễn Minh Khoa', 'N23DVCN030', 'Mạng riêng ảo ZeroTier nối ba máy; trigger và phân quyền bốn vai trò; chụp ảnh minh chứng; slide thuyết trình', '100%'],
+  ], [5, 20, 14, 48, 13]),
+]);
+
 const doc = new Document({
   creator: 'Nhom do an CSDL Phan tan',
   title: 'Bao cao do an - Quan ly kho vat tu da chi nhanh',
@@ -274,6 +289,7 @@ const doc = new Document({
         ...c3, pageBreak(),
         ...c4, pageBreak(),
         ...taiLieu,
+        ...phanCong,
       ],
     },
   ],

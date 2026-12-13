@@ -389,28 +389,51 @@ KHO_B chạy `SELECT * FROM TonKho WHERE MaVT = 'VT001';` ngay trên máy họ. 
 | 3.7b Hiển thị | KHO_A | `SQL\09` PHẦN 2 |
 | 3.7c Thống kê | KHO_A | `SQL\09` PHẦN 3–8 |
 | 3.7d Trigger | **cả ba máy** | `SQL\10` PHẦN 10 |
-| 3.7e Tương tranh | KHO_A, hai cửa sổ | `SQL\08` |
+| 3.7e Tương tranh | instance **KHO_B**, hai cửa sổ (trên Admin-PC, hoặc từ máy A Connect `10.91.229.252,1441`) | `SQL\08` |
 
 ## Câu lệnh đắt giá nhất, bảo hai bạn chạy trên máy họ
 
 ```sql
-SELECT * FROM dbo.v_TonKho_ToanHeThong;
+EXEC dbo.sp_TonKhoToanHeThong_Site;   -- trên Admin-PC: USE KhoB ; trên GiaBinh: USE KhoC
 ```
+
+> Không dùng `v_TonKho_ToanHeThong` ở hai máy kia: view đó chỉ tạo trong `KhoA` (file 09)
+> và gọi cứng `KhoA.dbo.TonKho`, sang máy B/C sẽ báo *Invalid object name*.
+> Thủ tục `_Site` (file 12) có ở cả ba site, đọc danh sách kho từ bảng `Kho` nhân bản.
 
 Ngắn nhưng chứng minh được điều mà cả buổi demo hướng tới: **site nào cũng nhìn
 được toàn hệ thống**, không phải chỉ máy trung tâm. Đó là *trong suốt vị trí*, và
 là thứ phân biệt một hệ phân tán thật với ba database rời rạc đặt cạnh nhau.
 
-## Về Replication — lời khuyên thật lòng
+## Về Replication trên 3 máy — KIỂM TRA TRƯỚC KHI DEMO
 
-**Đừng dựng lại replication trong buổi này.** Nó cần hai máy gọi nhau bằng **tên
-máy** chứ không chỉ IP — phải sửa file `hosts` và tạo SQL Server Alias ở cả ba
-máy, cả bản 32-bit lẫn 64-bit. Tốn ít nhất một tiếng và **rủi ro làm hỏng luôn
-Publication đang chạy tốt**.
+Publication `PUB_DanhMuc` **đã được trỏ sang hai máy thật**: subscriber là `ADMIN-PC\KHO_B`
+và `GIABINH\KHO_C` (file 06 sau commit 628cc41). Distribution Agent ở KHO_A gọi hai
+máy này **bằng tên máy**, không phải bằng IP, nên khi hai bạn vào mạng phải thử ngay:
 
-Mục 3.6 dùng ảnh đã chụp. Replication là cơ chế bên trong SQL Server, hoạt động y
-hệt dù hai thể hiện nằm ở đâu. Trong báo cáo ghi rõ hai giai đoạn triển khai —
-sự trung thực đó được đánh giá cao hơn việc cố làm tất cả rồi hỏng giữa buổi.
+```sql
+-- chạy ở KHO_A sau khi 3 máy đã online
+SELECT a.name AS Agent, h.runstatus, h.comments, h.time
+FROM distribution.dbo.MSdistribution_agents a
+CROSS APPLY (SELECT TOP 1 * FROM distribution.dbo.MSdistribution_history x
+             WHERE x.agent_id = a.id ORDER BY x.time DESC) h;
+```
+
+- `runstatus` 2/3/4 và comments kiểu *No replicated transactions are available* → **đang chạy tốt**.
+- `The process could not connect to Subscriber 'ADMIN-PC\KHO_B'` → máy A không phân giải được tên máy bạn.
+  Mở Notepad **bằng quyền Admin**, thêm vào cuối `C:\Windows\System32\drivers\etc\hosts` của máy A:
+  ```
+  10.91.229.252   ADMIN-PC
+  10.91.229.121   GIABINH
+  ```
+  rồi trong Replication Monitor chuột phải agent → **Start Synchronizing** (hoặc chờ agent tự thử lại).
+
+Lưu ý: ở chế độ **tập 1 máy** (`13_...` = `MOTMAY`) hai thể hiện KHO_B, KHO_C trên máy bạn
+**không nhận replication** vì subscriber là hai máy thật. Lúc tập một mình đừng chờ thấy
+danh mục đồng bộ — chỉ hôm có đủ 3 máy mới thấy.
+
+Nếu hôm demo vẫn không thông: trình bày bằng ảnh mục 3.6 + chạy `trg_VatTu_ChiSuaTaiTrungTam`
+trên KHO_B (sửa VatTu bị chặn) để chứng minh bảng nhân bản là bản sao chỉ đọc.
 
 ---
 
@@ -449,5 +472,75 @@ cộng thêm cho mục 3.1 và 3.2, không phải thứ chống đỡ cả đồ
 - [ ] T1 — chuyển 50 thành công, `DCA001` có ở hai site → » chụp
 - [ ] T2 — không đủ hàng, bị từ chối → » chụp
 - [ ] **T3 — lỗi giữa chừng, dữ liệu y nguyên → » chụp (ảnh quan trọng nhất)**
-- [ ] Hai bạn chạy `v_TonKho_ToanHeThong` trên máy mình → » chụp
+- [ ] Hai bạn chạy `EXEC dbo.sp_TonKhoToanHeThong_Site` trên máy mình → » chụp
 - [ ] `SQL\10` PHẦN 10 trên KHO_B để thấy trigger chặn sửa danh mục → » chụp
+
+---
+
+# PHỤ LỤC — XEM MÁY NÀO ONLINE / OFFLINE
+
+Mở phần mềm trạm (`UngDungWeb\CHAY_KHO_A.bat`, trình duyệt `http://localhost:3001`).
+Ngay dưới tên kho có thanh **"x/3 máy online"**, tự kiểm tra lại mỗi 10 giây:
+
+- chấm **xanh** `KHO_B · ONLINE 25 ms` → Linked Server tới máy đó thông
+- nền **đỏ** `KHO_C · OFFLINE` → máy tắt, rớt ZeroTier hoặc SQL Server dừng. Rê chuột lên để xem lỗi.
+
+Muốn kiểm tra bằng lệnh trong SSMS (gõ ở KHO_A):
+
+```sql
+EXEC sys.sp_testlinkedserver N'Mignon\KHO_B';   -- thông thì "Commands completed successfully"
+EXEC sys.sp_testlinkedserver N'Mignon\KHO_C';
+SELECT * FROM OPENQUERY([Mignon\KHO_B], 'SELECT @@SERVERNAME AS MayChu, HOST_NAME() AS MayTinh');
+SELECT * FROM OPENQUERY([Mignon\KHO_C], 'SELECT @@SERVERNAME AS MayChu, HOST_NAME() AS MayTinh');
+```
+
+Diễn cho thầy xem: bạn giữ KHO_C **tắt ZeroTier** (Leave network) → khoảng 10 giây sau
+thanh chuyển `2/3 máy online`, KHO_C đỏ → bật lại thì xanh lại.
+
+---
+
+# PHỤ LỤC — LỆNH GÕ TRỰC TIẾP KHI THẦY HỎI (chạy ở KHO_A, DB `KhoA`)
+
+```sql
+USE KhoA;
+
+-- 1. PHÂN MẢNH: mỗi site chỉ có đúng một mã kho
+SELECT 'A' Site, MaKho, COUNT(*) SoDong FROM KhoA.dbo.TonKho GROUP BY MaKho
+UNION ALL SELECT 'B', MaKho, COUNT(*) FROM [Mignon\KHO_B].KhoB.dbo.TonKho GROUP BY MaKho
+UNION ALL SELECT 'C', MaKho, COUNT(*) FROM [Mignon\KHO_C].KhoC.dbo.TonKho GROUP BY MaKho;
+
+-- 1b. Ghi sai mảnh -> lỗi 547 (CHECK MaKho = 'KHO_A')
+INSERT INTO dbo.TonKho (MaKho, MaVT, SoLuong) VALUES ('KHO_B', 'VT001', 1);
+
+-- 2. TRUY VẤN PHÂN TÁN: tồn kho toàn hệ thống (3 máy, 1 bảng)
+SELECT * FROM dbo.v_TonKho_ToanHeThong ORDER BY MaVT, MaKho;
+SELECT MaVT, SUM(SoLuong) TongToan FROM dbo.v_TonKho_ToanHeThong GROUP BY MaVT;
+
+-- 3. NHÂN BẢN: sửa danh mục ở A, ~20 giây sau B và C thấy
+--    (chỉ chạy khi đã kiểm tra agent thông — xem mục "Về Replication trên 3 máy")
+UPDATE dbo.VatTu SET DonGia = DonGia + 1000 WHERE MaVT = 'VT001';
+SELECT 'A' Site, DonGia FROM dbo.VatTu WHERE MaVT = 'VT001'
+UNION ALL SELECT 'B', DonGia FROM [Mignon\KHO_B].KhoB.dbo.VatTu WHERE MaVT = 'VT001'
+UNION ALL SELECT 'C', DonGia FROM [Mignon\KHO_C].KhoC.dbo.VatTu WHERE MaVT = 'VT001';
+
+-- 4. GIAO TÁC PHÂN TÁN 2PC: chuyển 50 VT009 từ A sang B
+DECLARE @dc CHAR(6);
+EXEC dbo.sp_DieuChuyenVatTu @MaKhoDich = 'KHO_B', @MaVT = 'VT009', @SoLuong = 50,
+     @NguoiLap = N'Demo cho thầy', @MaDC = @dc OUTPUT;
+SELECT * FROM dbo.v_TonKho_ToanHeThong WHERE MaVT = 'VT009';
+
+-- 4b. Lỗi giữa chừng (đã trừ kho A rồi mới lỗi) -> rollback cả 2 site
+DECLARE @dc2 CHAR(6);
+EXEC dbo.sp_DieuChuyenVatTu @MaKhoDich = 'KHO_B', @MaVT = 'VT009', @SoLuong = 50,
+     @GayLoiThuNghiem = 1, @MaDC = @dc2 OUTPUT;
+SELECT * FROM dbo.v_TonKho_ToanHeThong WHERE MaVT = 'VT009';   -- y nguyên như trước
+
+-- 5. NHẬP KHO tại A
+DECLARE @ct dbo.ChiTietVatTu_Type, @pn CHAR(7);
+INSERT INTO @ct VALUES ('VT001', 10, 95000);
+EXEC dbo.sp_NhapKho @MaNCC = 'NCC01', @NguoiLap = N'Demo cho thầy', @ChiTiet = @ct, @MaPN = @pn OUTPUT;
+SELECT @pn MaPhieu;
+```
+
+Tương tranh (concurrency): mở `SQL\08_TuongTranh_Concurrency.sql` trên KHO_B theo **hai cửa sổ**
+đặt cạnh nhau, chạy kịch bản C2 (khóa bi quan) — dễ thấy nhất: cửa sổ thứ hai đứng chờ.

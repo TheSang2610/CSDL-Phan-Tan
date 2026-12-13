@@ -28,7 +28,10 @@
    Tương tranh = HAI người cùng làm MỘT LÚC. Vì vậy phải mở HAI cửa sổ query,
    không thể bấm F5 một lần như các file khác.
 
-   Bước 1. Trong SSMS, bấm chuột trái vào  Mignon\KHO_B  ở Object Explorer.
+   Bước 1. Trong SSMS, bấm chuột trái vào instance KHO_B ở Object Explorer.
+           · 3 máy thật: trên máy Admin-PC chọn  Admin-PC\KHO_B ,
+             hoặc từ máy KHO_A bấm Connect, gõ  10.91.229.252,1441  (SQL login sa).
+           · Tập 1 máy: chọn  Mignon\KHO_B .
    Bước 2. Bấm  New Query  -> được cửa sổ thứ nhất, đặt tên trong đầu là PHIÊN 1.
    Bước 3. Bấm  New Query  lần nữa -> cửa sổ thứ hai = PHIÊN 2.
    Bước 4. Kéo hai cửa sổ nằm cạnh nhau:

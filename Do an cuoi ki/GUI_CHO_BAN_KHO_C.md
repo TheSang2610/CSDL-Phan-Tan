@@ -276,7 +276,8 @@ ngay tại chỗ, bạn chỉ cần:
 3. Chạy một câu để chứng minh máy bạn nhìn được toàn hệ thống:
 
    ```sql
-   SELECT * FROM dbo.v_TonKho_ToanHeThong;
+   USE KhoC;
+   EXEC dbo.sp_TonKhoToanHeThong_Site;   -- tồn kho cả 3 kho, đọc qua Linked Server
    ```
 
 4. Ngồi xem demo điều chuyển hàng giữa Kho A và kho của bạn

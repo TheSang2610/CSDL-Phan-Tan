@@ -150,7 +150,7 @@ Write-Host "      <IP cua may nay>,1440   -> KHO_A"
 Write-Host "      <IP cua may nay>,1441   -> KHO_B"
 Write-Host "      <IP cua may nay>,1442   -> KHO_C"
 Write-Host ""
-Write-Host "  Buoc tiep theo: doc file HUONG_DAN_ZEROTIER_3MAY.md" -ForegroundColor Yellow
+Write-Host "  Buoc tiep theo: doc file HUONG_DAN_NGAY_DEMO.md" -ForegroundColor Yellow
 Write-Host ""
 pause
 

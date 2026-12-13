@@ -11,8 +11,8 @@
    ⚠️  CHẠY TRÊN CẢ BA SITE - KHÔNG SỬA GÌ
 
        Mignon\KHO_A   ->  USE KhoA  ->  F5
-       Mignon\KHO_B   ->  USE KhoB  ->  F5
-       Mignon\KHO_C   ->  USE KhoC  ->  F5
+       Admin-PC\KHO_B ->  USE KhoB  ->  F5      (tập 1 máy: Mignon\KHO_B)
+       GiaBinh\KHO_C  ->  USE KhoC  ->  F5      (tập 1 máy: Mignon\KHO_C)
 
    Script tự nhận biết đang chạy ở kho nào nhờ hàm dbo.fn_MaKhoHienTai() đã
    tạo ở file 04, nên ba site dùng CHUNG một file - đúng tinh thần "mã nguồn
@@ -408,7 +408,7 @@ GRANT SELECT ON dbo.NhatKyKiemToan TO TruongKho;
 IF OBJECT_ID('dbo.sp_DieuChuyenVatTu', 'P') IS NOT NULL
     EXEC ('GRANT EXECUTE ON dbo.sp_DieuChuyenVatTu TO TruongKho');
 ELSE
-    PRINT N'   ⚠ Site này chưa có sp_DieuChuyenVatTu - hãy chạy PHẦN 2 của file 07 tại đây trước';
+    PRINT N'   ⚠ Site này chưa có sp_DieuChuyenVatTu - hãy chạy PHẦN 1 của file 07 tại đây trước';
 PRINT N'   ✔ Đã cấp quyền cho TruongKho';
 GO
 

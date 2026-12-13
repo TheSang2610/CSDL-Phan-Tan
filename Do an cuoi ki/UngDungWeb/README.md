@@ -66,7 +66,7 @@ Máy nào chạy trạm của mình thì `localhost` là đúng, không phải s
 muốn nối tới máy khác mới cần:
 
 ```bash
-set SITE=KHO_B && set DIACHI=10.91.229.51 && node server.js
+set SITE=KHO_B && set DIACHI=10.91.229.252 && node server.js
 ```
 
 ---
