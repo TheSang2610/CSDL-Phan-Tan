@@ -56,7 +56,6 @@ function DangNhap({ xong }) {
         </label>
         <button type="submit" className="nut chinh" disabled={kq?.loai === 'tin'}>Đăng nhập</button>
         {kq && <Bao loai={kq.loai} tieuDe={kq.tieuDe}>{kq.noi}</Bao>}
-        <p className="ghichu">Tài khoản thử: kho_a / kho_b / kho_c, mật khẩu 123. Mỗi tab giữ phiên riêng.</p>
       </form>
     </div>
   );

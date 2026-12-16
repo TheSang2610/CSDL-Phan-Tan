@@ -7,7 +7,10 @@ export async function goi(duongDan, tuyChon = {}) {
     ...tuyChon,
     headers: { ...tuyChon.headers, 'X-Phien': layPhien() || '' },
   });
-  const d = await r.json();
+  // server.js bản cũ (chưa có đăng nhập) trả trang HTML báo lỗi thay vì JSON
+  const d = await r.json().catch(() => {
+    throw new Error(`Máy chủ web không trả lời đúng (HTTP ${r.status}). Có thể đang chạy bản cũ: đóng hết cửa sổ đen rồi bấm lại CHAY_3_KHO_MOT_MAY.bat.`);
+  });
   if (r.status === 401 && duongDan !== '/api/dangnhap') {
     datPhien(null);
     window.dispatchEvent(new Event('hetphien'));   // App chuyển về màn đăng nhập
