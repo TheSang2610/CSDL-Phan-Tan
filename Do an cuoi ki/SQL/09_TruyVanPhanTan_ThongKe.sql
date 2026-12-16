@@ -57,12 +57,16 @@ GO
 IF OBJECT_ID('dbo.v_TonKho_ToanHeThong', 'V') IS NOT NULL
     DROP VIEW dbo.v_TonKho_ToanHeThong;
 GO
+-- COLLATE DATABASE_DEFAULT: 3 máy thật cài collation khác nhau, thiếu nó UNION ALL báo lỗi 457
 CREATE VIEW dbo.v_TonKho_ToanHeThong AS
-    SELECT MaKho, MaVT, SoLuong, NgayCapNhat FROM KhoA.dbo.TonKho
+    SELECT MaKho COLLATE DATABASE_DEFAULT AS MaKho, MaVT COLLATE DATABASE_DEFAULT AS MaVT, SoLuong, NgayCapNhat
+    FROM KhoA.dbo.TonKho
     UNION ALL
-    SELECT MaKho, MaVT, SoLuong, NgayCapNhat FROM [Mignon\KHO_B].KhoB.dbo.TonKho
+    SELECT MaKho COLLATE DATABASE_DEFAULT, MaVT COLLATE DATABASE_DEFAULT, SoLuong, NgayCapNhat
+    FROM [Mignon\KHO_B].KhoB.dbo.TonKho
     UNION ALL
-    SELECT MaKho, MaVT, SoLuong, NgayCapNhat FROM [Mignon\KHO_C].KhoC.dbo.TonKho;
+    SELECT MaKho COLLATE DATABASE_DEFAULT, MaVT COLLATE DATABASE_DEFAULT, SoLuong, NgayCapNhat
+    FROM [Mignon\KHO_C].KhoC.dbo.TonKho;
 GO
 
 /* Khung nhìn thứ hai: ghép tồn kho với DANH MỤC vật tư.

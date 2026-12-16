@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ôn tập truy vấn vấn đáp - Nhóm 2</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.42; color: #1c1c1c; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 2px; color: #0b4f6c; }
+  .sub { color: #555; margin: 0 0 10px; font-size: 10pt; }
+  h2 { font-size: 13pt; color: #fff; background: #0b4f6c; padding: 4px 10px; border-radius: 4px; margin: 16px 0 8px; break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 8px; font-size: 9.6pt; }
+  th, td { border: 1px solid #c9d3da; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #e8f0f4; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.4pt; background: #f1f4f6; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.4pt; line-height: 1.35; background: #f5f7f9; border: 1px solid #d9e1e6; border-radius: 4px; padding: 6px 8px; margin: 4px 0; white-space: pre-wrap; }
+  .cau { border: 1px solid #c9d3da; border-radius: 6px; padding: 7px 10px 6px; margin: 0 0 9px; break-inside: avoid; }
+  .cau h3 { margin: 0 0 3px; font-size: 11pt; color: #0b4f6c; }
+  .cau h3 span { background: #f6b93b; color: #222; font-size: 8.5pt; padding: 1px 6px; border-radius: 8px; margin-left: 6px; vertical-align: 1px; }
+  .hoi { font-style: italic; color: #444; margin: 0 0 3px; }
+  .ra, .noi { margin: 3px 0 0; }
+  .ra b { color: #1b7a3d; }
+  .noi b { color: #9b3d12; }
+  .luuy { border-left: 4px solid #e67e22; background: #fdf3e7; padding: 5px 9px; margin: 6px 0; border-radius: 0 4px 4px 0; }
+  .hai { display: flex; gap: 10px; }
+  .hai > div { flex: 1; }
+  .ngat { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>ÔN TẬP TRUY VẤN ĐỂ VẤN ĐÁP</h1>
+<p class="sub">CSDL phân tán · Đề tài 2: Quản lý kho vật tư đa chi nhánh · Nhóm 2 · Mỗi câu: <b>thầy hỏi → gõ câu SQL → đọc kết quả → nói 1–2 câu</b>. Đã chạy thử trên máy thật.</p>
+
+<h2>1. Phải nhớ trước</h2>
+
+<table>
+  <tr><th>Kho</th><th>Máy</th><th>CSDL</th><th>Gọi trong SQL bằng</th></tr>
+  <tr><td>KHO_A Trung tâm</td><td>Mignon</td><td><code>KhoA</code></td><td>(tại chỗ) <code>dbo.TonKho</code></td></tr>
+  <tr><td>KHO_B Miền Bắc</td><td>Admin-PC</td><td><code>KhoB</code></td><td><code>[Mignon\KHO_B].KhoB.dbo.TonKho</code></td></tr>
+  <tr><td>KHO_C Miền Nam</td><td>GiaBinh</td><td><code>KhoC</code></td><td><code>[Mignon\KHO_C].KhoC.dbo.TonKho</code></td></tr>
+</table>
+
+<div class="hai">
+<div>
+<table>
+  <tr><th>Bảng</th><th>Cách chia</th></tr>
+  <tr><td><code>VatTu</code>, <code>NhaCungCap</code>, <code>Kho</code></td><td><b>Nhân bản</b>: 3 máy giống hệt, chỉ sửa ở A</td></tr>
+  <tr><td><code>TonKho</code>, <code>PhieuNhap</code>, <code>PhieuXuat</code></td><td><b>Phân mảnh ngang</b> theo <code>MaKho</code></td></tr>
+  <tr><td><code>ChiTietNhap</code>, <code>ChiTietXuat</code></td><td><b>Phân mảnh dẫn xuất</b>: theo phiếu cha</td></tr>
+  <tr><td><code>PhieuDieuChuyen</code></td><td>Ghi ở <b>cả 2 kho</b> trong 1 giao tác phân tán</td></tr>
+</table>
+</div>
+<div>
+<table>
+  <tr><th>Số liệu chuẩn (sau khi chạy file 07b)</th></tr>
+  <tr><td><code>TonKho</code>: A 10 dòng · B 7 · C 7 = 24</td></tr>
+  <tr><td>VT009 Bóng đèn LED: <b>A 800 · B 150 · C 420</b>, tối thiểu 200</td></tr>
+  <tr><td><code>VatTu</code>: 10 dòng ở cả 3 máy</td></tr>
+  <tr><td>Hầu hết câu chạy ở tab Kho A: gõ <code>USE KhoA;</code> trước</td></tr>
+</table>
+</div>
+</div>
+
+<p><b>Hai cách đọc dữ liệu máy khác:</b></p>
+<pre>-- Cách 1: tên 4 phần [server].[CSDL].[schema].[bảng]
+SELECT * FROM [Mignon\KHO_B].KhoB.dbo.TonKho;
+-- Cách 2: OPENQUERY - gửi nguyên câu sang máy B chạy, chỉ nhận kết quả
+SELECT * FROM OPENQUERY([Mignon\KHO_B], 'SELECT * FROM KhoB.dbo.TonKho');</pre>
+<p><b>Hai view gộp sẵn 3 máy:</b> <code>v_TonKho_ToanHeThong</code> (MaKho, MaVT, SoLuong) và <code>v_TonKho_ChiTiet</code> (thêm TenKho, TenVT, DonGia, GiaTriTon, MucTonToiThieu).</p>
+
+<div class="luuy"><b>Quy tắc COLLATE:</b> 3 máy cài SQL Server khác collation. Tự gõ <code>UNION ALL</code> có <b>cột chữ</b> (MaKho, MaVT...) từ nhiều máy thì thêm <code>COLLATE DATABASE_DEFAULT</code> sau cột chữ, không thì <b>lỗi 457</b>. Cột số (SoLuong, COUNT, SUM) không cần.</div>
+
+<h2>2. Kết nối 3 máy</h2>
+
+<div class="cau">
+<h3>Câu 1. Chứng minh có 3 máy thật<span>PHẢI THUỘC</span></h3>
+<pre>SELECT 'KHO_A' Site, CAST(SERVERPROPERTY('MachineName') AS NVARCHAR(40)) COLLATE DATABASE_DEFAULT AS May
+UNION ALL SELECT 'KHO_B', May COLLATE DATABASE_DEFAULT
+  FROM OPENQUERY([Mignon\KHO_B], 'SELECT CAST(SERVERPROPERTY(''MachineName'') AS NVARCHAR(40)) May')
+UNION ALL SELECT 'KHO_C', May COLLATE DATABASE_DEFAULT
+  FROM OPENQUERY([Mignon\KHO_C], 'SELECT CAST(SERVERPROPERTY(''MachineName'') AS NVARCHAR(40)) May');</pre>
+<p class="ra"><b>Ra:</b> Mignon · Admin-PC · GiaBinh.</p>
+<p class="noi"><b>Nói:</b> OPENQUERY gửi lệnh sang chạy <b>tại máy kia</b> nên ra tên máy thật của nơi đó. Gọi thẳng SERVERPROPERTY thì cả 3 dòng đều ra Mignon.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 2. Linked Server trỏ đi đâu<span>PHẢI THUỘC</span></h3>
+<pre>SELECT name, data_source FROM sys.servers WHERE is_linked = 1;</pre>
+<p class="ra"><b>Ra:</b> <code>Mignon\KHO_B → 10.91.229.252,1441</code>, <code>Mignon\KHO_C → 10.91.229.121,1442</code>.</p>
+<p class="noi"><b>Nói:</b> <code>Mignon\KHO_B</code> chỉ là <b>tên gọi</b>, bên trong trỏ IP máy Admin-PC. Code chỉ dùng tên, đổi máy không sửa code: <b>trong suốt vị trí</b>.</p>
+</div>
+
+<h2>3. Phân mảnh</h2>
+
+<div class="cau">
+<h3>Câu 3. Mảnh của kho A<span>PHẢI THUỘC</span></h3>
+<pre>SELECT MaKho, COUNT(*) AS SoDong FROM dbo.TonKho GROUP BY MaKho;</pre>
+<p class="ra"><b>Ra:</b> chỉ 1 dòng <code>KHO_A 10</code>.</p>
+<p class="noi"><b>Nói:</b> Máy A chỉ giữ dòng của kho A. Tiêu chí phân mảnh là <code>MaKho</code>, vì phần lớn nghiệp vụ chỉ đụng dữ liệu kho mình, chạy tại chỗ không tốn mạng.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 4. Đứng ở máy A xem tồn kho của kho B<span>PHẢI THUỘC</span></h3>
+<pre>SELECT MaKho, MaVT, SoLuong FROM [Mignon\KHO_B].KhoB.dbo.TonKho;</pre>
+<p class="ra"><b>Ra:</b> 7 dòng, toàn <code>KHO_B</code>.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 5. Gộp 3 mảnh (tái thiết)<span>PHẢI THUỘC</span></h3>
+<pre>SELECT 'KHO_A' Site, COUNT(*) SoDong, SUM(SoLuong) Tong FROM dbo.TonKho
+UNION ALL SELECT 'KHO_B', COUNT(*), SUM(SoLuong) FROM [Mignon\KHO_B].KhoB.dbo.TonKho
+UNION ALL SELECT 'KHO_C', COUNT(*), SUM(SoLuong) FROM [Mignon\KHO_C].KhoC.dbo.TonKho;
+-- hoặc dùng view: SELECT * FROM dbo.v_TonKho_ToanHeThong;   (24 dòng)</pre>
+<p class="ra"><b>Ra:</b> 10 + 7 + 7 = 24.</p>
+<p class="noi"><b>Nói:</b> TonKho = TonKho_A ∪ TonKho_B ∪ TonKho_C. Ba tính chất: <b>đầy đủ</b> (dòng nào cũng ở 1 mảnh), <b>tách rời</b> (không dòng nào ở 2 mảnh), <b>tái thiết</b> (UNION ALL dựng lại được). Người dùng thấy 1 bảng: <b>trong suốt phân mảnh</b>.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 6. Cố ghi sai mảnh<span>PHẢI THUỘC</span></h3>
+<pre>INSERT INTO dbo.TonKho (MaKho, MaVT, SoLuong) VALUES ('KHO_B', 'VT001', 1);</pre>
+<p class="ra"><b>Ra:</b> <b>lỗi 547</b>, vi phạm <code>CK_TonKho_Manh</code>. Không ghi gì.</p>
+<p class="noi"><b>Nói:</b> Ràng buộc <code>CHECK (MaKho = 'KHO_A')</code> chính là định nghĩa mảnh viết bằng SQL.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 7. Phân mảnh dẫn xuất</h3>
+<pre>SELECT p.MaKho, c.MaPN, c.MaVT, c.SoLuong FROM dbo.ChiTietNhap c JOIN dbo.PhieuNhap p ON p.MaPN = c.MaPN;</pre>
+<p class="noi"><b>Nói:</b> Bảng chi tiết không có <code>MaKho</code> nên đi theo phiếu cha (nửa nối): phiếu ở mảnh nào thì chi tiết ở mảnh đó.</p>
+</div>
+
+<h2>4. Truy vấn phân tán, thống kê</h2>
+
+<div class="cau">
+<h3>Câu 8. VT009 còn bao nhiêu ở mỗi kho, tổng bao nhiêu<span>PHẢI THUỘC</span></h3>
+<pre>SELECT MaKho, TenVT, SoLuong, MucTonToiThieu FROM dbo.v_TonKho_ChiTiet WHERE MaVT = 'VT009';
+SELECT SUM(SoLuong) AS Tong FROM dbo.v_TonKho_ToanHeThong WHERE MaVT = 'VT009';</pre>
+<p class="ra"><b>Ra:</b> 800 · 150 · 420; tổng 1370.</p>
+<p class="noi"><b>Nói:</b> Một câu SELECT nhưng SQL Server phải lấy dữ liệu ở 2 máy kia qua Linked Server rồi mới gộp: <b>truy vấn phân tán</b>.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 9. Thống kê theo từng kho<span>PHẢI THUỘC</span></h3>
+<pre>SELECT MaKho, COUNT(*) SoMatHang, SUM(SoLuong) TongSoLuong, SUM(GiaTriTon) TongGiaTri
+FROM dbo.v_TonKho_ChiTiet GROUP BY MaKho ORDER BY MaKho;</pre>
+<p class="ra"><b>Ra:</b> 3 dòng, số mặt hàng 10 / 7 / 7.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 10. Kho nào thiếu hàng<span>PHẢI THUỘC</span></h3>
+<pre>SELECT MaKho, MaVT, TenVT, SoLuong, MucTonToiThieu, MucTonToiThieu - SoLuong AS CanBu
+FROM dbo.v_TonKho_ChiTiet WHERE SoLuong < MucTonToiThieu;</pre>
+<p class="ra"><b>Ra:</b> các dòng của KHO_B, có VT009 150 &lt; 200, cần bù 50.</p>
+<p class="noi"><b>Nói:</b> Đây là lý do điều chuyển 50 bóng đèn từ A sang B.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 11. Gộp 3 kho KHÔNG dùng view, kèm tên vật tư</h3>
+<pre>SELECT t.MaKho, t.MaVT, v.TenVT, t.SoLuong
+FROM ( SELECT MaKho COLLATE DATABASE_DEFAULT MaKho, MaVT COLLATE DATABASE_DEFAULT MaVT, SoLuong FROM dbo.TonKho
+       UNION ALL SELECT MaKho COLLATE DATABASE_DEFAULT, MaVT COLLATE DATABASE_DEFAULT, SoLuong FROM [Mignon\KHO_B].KhoB.dbo.TonKho
+       UNION ALL SELECT MaKho COLLATE DATABASE_DEFAULT, MaVT COLLATE DATABASE_DEFAULT, SoLuong FROM [Mignon\KHO_C].KhoC.dbo.TonKho ) t
+JOIN dbo.VatTu v ON v.MaVT = t.MaVT;</pre>
+<p class="noi"><b>Nói:</b> Cột chữ phải có COLLATE. JOIN với <code>VatTu</code> <b>bản sao tại máy A</b> nên không qua mạng thêm lần nào: lợi ích của nhân bản.</p>
+</div>
+
+<h2>5. Nhân bản (Replication)</h2>
+
+<div class="cau">
+<h3>Câu 12. Ba bản danh mục có giống nhau không<span>PHẢI THUỘC</span></h3>
+<pre>SELECT 'A' Site, COUNT(*) SoVT, CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) VanTay FROM dbo.VatTu
+UNION ALL SELECT 'B', COUNT(*), CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_B].KhoB.dbo.VatTu
+UNION ALL SELECT 'C', COUNT(*), CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_C].KhoC.dbo.VatTu;</pre>
+<p class="ra"><b>Ra:</b> 3 dòng cùng 10 vật tư, <b>cùng số vân tay</b>.</p>
+<p class="noi"><b>Nói:</b> Transactional Replication, kiểu push, một chiều A → B, C, trễ khoảng 15–20 giây. Sửa ở A rồi chờ là thấy B, C đổi theo.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 13. Sửa danh mục ở kho B (chạy ở tab Kho B)<span>PHẢI THUỘC</span></h3>
+<pre>USE KhoB;
+UPDATE dbo.VatTu SET DonGia = 1 WHERE MaVT = 'VT001';</pre>
+<p class="ra"><b>Ra:</b> lỗi 50000 "BẢNG NHÂN BẢN CHỈ ĐỌC".</p>
+<p class="noi"><b>Nói:</b> Trigger <code>trg_VatTu_ChiSuaTaiTrungTam</code> chặn, danh mục chỉ sửa ở Kho Trung tâm.</p>
+</div>
+
+<h2>6. Giao tác phân tán (quan trọng nhất)</h2>
+
+<div class="cau">
+<h3>Câu 14. Chuyển 50 VT009 từ A sang B<span>RẤT QUAN TRỌNG</span></h3>
+<pre>DECLARE @dc CHAR(6);
+EXEC dbo.sp_DieuChuyenVatTu @MaKhoDich = 'KHO_B', @MaVT = 'VT009', @SoLuong = 50, @MaDC = @dc OUTPUT;
+SELECT MaKho, SoLuong FROM dbo.v_TonKho_ToanHeThong WHERE MaVT = 'VT009';</pre>
+<p class="ra"><b>Ra:</b> phiếu DCA001; A 800 → 750, B 150 → 200. Phiếu có ở <b>cả máy A và máy B</b>.</p>
+<p class="noi"><b>Nói:</b> Thủ tục mở <code>BEGIN DISTRIBUTED TRANSACTION</code> → khóa và kiểm tra tồn ở A (<code>UPDLOCK, HOLDLOCK</code>) → trừ A, ghi phiếu A → cộng B, ghi phiếu B qua Linked Server → <code>COMMIT</code>. Lúc COMMIT, MS DTC chạy <b>2 pha</b>: pha 1 hỏi cả 2 máy sẵn sàng chưa, pha 2 cả 2 cùng commit; một máy hỏng thì cả 2 cùng rollback.</p>
+</div>
+
+<div class="cau">
+<h3>Câu 15. Lỗi giữa chừng thì sao<span>RẤT QUAN TRỌNG</span></h3>
+<pre>DECLARE @dc3 CHAR(6);
+EXEC dbo.sp_DieuChuyenVatTu @MaKhoDich = 'KHO_B', @MaVT = 'VT009', @SoLuong = 50,
+     @GayLoiThuNghiem = 1, @MaDC = @dc3 OUTPUT;
+SELECT MaKho, SoLuong FROM dbo.v_TonKho_ToanHeThong WHERE MaVT = 'VT009';</pre>
+<p class="ra"><b>Ra:</b> lỗi 50000 "LỖI MÔ PHỎNG", tồn kho <b>y hệt trước</b>.</p>
+<p class="noi"><b>Nói:</b> Lỗi xảy ra sau khi <b>đã trừ A nhưng chưa cộng B</b>. Nhờ <code>XACT_ABORT ON</code> và giao tác phân tán, MS DTC quay lui cả 2 máy, không mất đơn vị hàng nào.</p>
+</div>
+
+<div class="luuy">Học xong câu 14, 15 nhớ chạy <code>SQL\07b_ResetDeChupLaiAnh.sql</code> để số liệu về 800 / 150.</div>
+
+<h2>7. Phân quyền</h2>
+
+<div class="cau">
+<h3>Câu 16. Nhân viên kho có sửa được tồn kho không<span>PHẢI THUỘC</span></h3>
+<pre>EXECUTE AS USER = 'nv_kho';
+SELECT USER_NAME() AS DangLa, COUNT(*) AS SoDong FROM dbo.TonKho;   -- được
+UPDATE dbo.TonKho SET SoLuong = 0 WHERE MaVT = 'VT001';             -- lỗi 229
+REVERT;                                                             -- LUÔN chạy dòng này</pre>
+<p class="ra"><b>Ra:</b> SELECT ra <code>nv_kho 10</code>; UPDATE báo <b>lỗi 229</b> (không có quyền).</p>
+<p class="noi"><b>Nói:</b> 4 vai trò: NhanVienKho, TruongKho, BanGiamDoc, QuanTriDanhMuc. Nhân viên được xem và chạy thủ tục nhập/xuất, bị DENY sửa thẳng bảng. Thêm 6 trigger chặn cả <code>sa</code>.</p>
+</div>
+
+<h2>8. Hỏi nhanh – trả lời nhanh</h2>
+<table>
+  <tr><th style="width:36%">Thầy hỏi</th><th>Trả lời</th></tr>
+  <tr><td>Vì sao nhân bản danh mục mà không phân mảnh?</td><td>Đọc nhiều, sửa ít, kho nào cũng cần; có bản tại chỗ thì JOIN không qua mạng.</td></tr>
+  <tr><td>Có phân mảnh dọc không?</td><td>Không. Bảng ít cột, không có nhóm cột tách theo tần suất truy cập.</td></tr>
+  <tr><td>Tên 4 phần khác OPENQUERY?</td><td>4 phần: máy A tự lập kế hoạch, có thể kéo dữ liệu về rồi lọc; dùng được trong JOIN, UPDATE, giao tác. OPENQUERY: máy đích tự chạy, chỉ trả kết quả, ít dữ liệu qua mạng hơn.</td></tr>
+  <tr><td><code>XACT_ABORT ON</code> để làm gì?</td><td>Lỗi nào cũng hủy cả giao tác. Bắt buộc khi sửa dữ liệu máy khác trong giao tác phân tán.</td></tr>
+  <tr><td><code>UPDLOCK, HOLDLOCK</code>?</td><td>Khóa dòng ngay lúc đọc, giữ tới hết giao tác; người sau phải chờ. Chống mất cập nhật.</td></tr>
+  <tr><td>Khóa bi quan khác lạc quan?</td><td>Bi quan: khóa khi đọc, người sau chờ. Lạc quan: không khóa, lúc ghi kiểm tra cột <code>ROWVERSION</code>, bị đổi thì từ chối.</td></tr>
+  <tr><td>Deadlock?</td><td>Hai phiên chờ nhau vòng tròn. SQL Server tự hủy 1 phiên (lỗi 1205), ứng dụng thử lại.</td></tr>
+  <tr><td>Một máy tắt thì sao?</td><td>Kho khác vẫn làm việc tại chỗ; chỉ truy vấn đụng máy tắt mới lỗi. Thanh trạng thái web báo OFFLINE.</td></tr>
+  <tr><td>Thêm kho thứ 4 sửa gì?</td><td>Thêm 1 dòng bảng <code>Kho</code> + 1 Linked Server; thủ tục <code>sp_TonKhoToanHeThong_Site</code> tự gộp thêm.</td></tr>
+  <tr><td>Web có đăng nhập không?</td><td>Không. Web là phần mềm trạm; phân quyền nằm ở tầng CSDL (câu 16). Web chỉ gọi thủ tục, không sửa thẳng bảng.</td></tr>
+  <tr><td>MS DTC để No Authentication?</td><td>3 máy không chung domain. Môi trường thật phải vào domain.</td></tr>
+</table>
+
+<h2>9. Mã lỗi</h2>
+<table>
+  <tr><th>Mã</th><th>Nghĩa</th><th>Gặp ở</th></tr>
+  <tr><td>547</td><td>Vi phạm CHECK / khóa ngoại</td><td>Ghi sai mảnh (câu 6)</td></tr>
+  <tr><td>229</td><td>Không có quyền</td><td>EXECUTE AS nv_kho rồi UPDATE (câu 16)</td></tr>
+  <tr><td>50000</td><td>Lỗi tự ném bằng RAISERROR/THROW</td><td>Trigger chỉ đọc, không đủ hàng, lỗi mô phỏng</td></tr>
+  <tr><td>457</td><td>Xung đột collation</td><td>UNION ALL cột chữ giữa các máy, quên COLLATE</td></tr>
+  <tr><td>1205</td><td>Bị chọn làm nạn nhân deadlock</td><td>File 08 kịch bản C4</td></tr>
+  <tr><td>7391 / 8501</td><td>MS DTC chưa cấu hình</td><td>Chưa chạy <code>CHAY_BAT_MSDTC.bat</code></td></tr>
+</table>
+
+</body>
+</html>

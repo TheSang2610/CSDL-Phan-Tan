@@ -17,7 +17,8 @@ function p(text, opt = {}) {
   return new Paragraph({
     alignment: opt.align || AlignmentType.JUSTIFIED,
     spacing: { line: 360, after: opt.after === undefined ? 120 : opt.after },
-    indent: opt.indent ? { firstLine: convertInchesToTwip(0.3) } : undefined,
+    // thụt đầu dòng 1,27 cm (một Tab) cho mọi đoạn thân bài; truyền indent:false để tắt
+    indent: opt.indent === false ? undefined : { firstLine: convertInchesToTwip(0.5) },
     children: runs(text, opt),
   });
 }
@@ -52,13 +53,24 @@ function runs(text, opt = {}) {
 }
 
 // ---------- tiêu đề ----------
+// Mọi tiêu đề cấp 1 tự sang trang mới. Dùng thêm đoạn ngắt trang trước nó thì khi
+// trang trước vừa đầy, đoạn ngắt rơi sang trang riêng và sinh ra một trang trắng.
+const TIEU_DE_1 = Symbol('tieuDe1');
+const NGAT_TRANG = Symbol('ngatTrang');
 function h1(text) {
-  return new Paragraph({
+  const para = new Paragraph({
     heading: HeadingLevel.HEADING_1,
     alignment: AlignmentType.CENTER,
-    spacing: { before: 240, after: 240 },
+    pageBreakBefore: true,
+    spacing: { before: 0, after: 240 },
     children: [new TextRun({ text, font: FONT, size: 32, bold: true, color: '000000' })],
   });
+  para[TIEU_DE_1] = true;
+  return para;
+}
+// bỏ đoạn ngắt trang nằm ngay trước tiêu đề cấp 1 (tiêu đề đã tự sang trang)
+function boNgatTrangThua(mang) {
+  return mang.filter((x, i) => !(x && x[NGAT_TRANG] && mang[i + 1] && mang[i + 1][TIEU_DE_1]));
 }
 function h2(text) {
   return new Paragraph({
@@ -136,7 +148,10 @@ function fig(imgPath, caption, chuong, opt = {}) {
   }
   const dim = pngSize(imgPath);
   const maxW = opt.width || CONTENT_PX;
-  const scale = Math.min(1, maxW / dim.w);
+  // Ảnh dọc (Object Explorer...) cao gần cả trang, không vừa chỗ trống nên bị đẩy
+  // sang trang sau, để lại nửa trang trắng. Giới hạn ~14 cm cho vừa nửa dưới trang.
+  const maxH = opt.height || 530;
+  const scale = Math.min(1, maxW / dim.w, maxH / dim.h);
   const w = Math.round(dim.w * scale);
   const h = Math.round(dim.h * scale);
 
@@ -147,6 +162,7 @@ function fig(imgPath, caption, chuong, opt = {}) {
     new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { before: 120, after: 60 },
+      keepNext: true,   // chú thích không bị tách sang trang sau ảnh
       children: [new ImageRun({
         type: 'png',
         data: fs.readFileSync(imgPath),
@@ -240,13 +256,15 @@ function table(header, rows, widths) {
         tableHeader: true,
         children: header.map((t, i) => cell(t, i, true)),
       }),
-      ...rows.map(r => new TableRow({ children: r.map((t, i) => cell(t, i, false)) })),
+      ...rows.map(r => new TableRow({ cantSplit: true, children: r.map((t, i) => cell(t, i, false)) })),
     ],
   });
 }
 
 function pageBreak() {
-  return new Paragraph({ children: [new PageBreak()] });
+  const para = new Paragraph({ children: [new PageBreak()] });
+  para[NGAT_TRANG] = true;
+  return para;
 }
 
 function blank(n = 1) {
@@ -255,6 +273,6 @@ function blank(n = 1) {
 
 module.exports = {
   p, h1, h2, h3, li, no, code, fig, ghiChuAnh, tabCap, table, pageBreak, blank, runs,
-  dayChuThichXuongDuoi,
+  dayChuThichXuongDuoi, boNgatTrangThua,
   figList, tabList, anhThieu, FONT, SIZE, SIZE_SMALL,
 };

@@ -90,9 +90,9 @@ function trangBia() {
     }));
   }
 
-  out.push(...blank(3));
+  out.push(...blank(8));   // đẩy dòng địa điểm, thời gian xuống cuối trang bìa
   out.push(txt(TT.diadiem, { bold: true, after: 0 }));
-  out.push(pageBreak());
+  // không ngắt trang ở đây: trang bìa là section riêng, sang section mới đã tự qua trang
   return out;
 }
 
@@ -280,7 +280,7 @@ const doc = new Document({
           })],
         }),
       },
-      children: [
+      children: H.boNgatTrangThua([
         ...mucLuc(),
         ...danhSach(),
         ...tomTat(),
@@ -290,7 +290,7 @@ const doc = new Document({
         ...c4, pageBreak(),
         ...taiLieu,
         ...phanCong,
-      ],
+      ]),
     },
   ],
 });

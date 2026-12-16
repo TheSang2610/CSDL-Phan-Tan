@@ -86,7 +86,9 @@ Toàn bộ nằm trong `Do an cuoi ki/SQL/`.
 |---|---|
 | `Do an cuoi ki/BaoCao_DoAn_CSDLPhanTan.docx` | Báo cáo đồ án (bản nộp) |
 | `Do an cuoi ki/ThuyetTrinh_Nhom02_QuanLyKhoVatTu.pptx` | Slide thuyết trình |
-| `Do an cuoi ki/DEMO_VA_TRUY_VAN_BAT_BUOC.md` | **Cầm theo hôm demo.** Thứ tự demo trên web kèm lời nói, 11 câu SQL bắt buộc phải thuộc, xử lý sự cố |
+| `Do an cuoi ki/KICH_BAN_DEMO_3_MAY.md` | **Cầm theo hôm demo.** Từng bước bấm trên web/SSMS, lời nói cho thầy, câu SQL chạy bên dưới mỗi nút, xử lý sự cố |
+| `Do an cuoi ki/ON_TAP_TRUY_VAN_NGAN.pdf` | **Gửi cả nhóm.** Bản rút gọn 5 trang: 16 câu phải thuộc, hỏi nhanh, mã lỗi. Nguồn: `ScriptSinhBaoCao/ontap_ngan.html` (mở bằng Edge, Ctrl+P, Lưu PDF) |
+| `Do an cuoi ki/ON_TAP_TRUY_VAN_VAN_DAP.md` | **Ôn vấn đáp.** 33 câu truy vấn thầy có thể hỏi, giải thích từng dòng, kết quả, câu trả lời, bảng tự kiểm tra |
 | `Do an cuoi ki/HOC_DOC_LUONG_VA_TRA_LOI_SQL.md` | Học luồng web → thủ tục → Linked Server, câu hỏi thầy hay hỏi |
 | `Do an cuoi ki/HUONG_DAN_NGAY_DEMO.md` | Ráp ba máy: ZeroTier, phục hồi CSDL, MS DTC, script 11 |
 | `Do an cuoi ki/GUI_CHO_BAN_KHO_B.md` · `GUI_CHO_BAN_KHO_C.md` | Hướng dẫn riêng cho máy Kho B, Kho C |
