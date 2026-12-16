@@ -58,11 +58,11 @@ ORDER  BY MaDC, LuuTai;
 GO
 
 
-/* ---- 1. Xoá các phiếu điều chuyển do KHO_A phát hành, ở CẢ HAI site --------
+/* ---- 1. Xoá mọi phiếu điều chuyển (DCA, DCB, DCC) ở CẢ BA site --------------
    Xoá ở kho đích trước, vì phiếu bên đó là bản sao của phiếu bên nguồn.       */
-DELETE FROM [Mignon\KHO_C].KhoC.dbo.PhieuDieuChuyen WHERE MaDC LIKE 'DCA%';
-DELETE FROM [Mignon\KHO_B].KhoB.dbo.PhieuDieuChuyen WHERE MaDC LIKE 'DCA%';
-DELETE FROM KhoA.dbo.PhieuDieuChuyen                WHERE MaDC LIKE 'DCA%';
+DELETE FROM [Mignon\KHO_C].KhoC.dbo.PhieuDieuChuyen WHERE MaDC LIKE 'DC%';
+DELETE FROM [Mignon\KHO_B].KhoB.dbo.PhieuDieuChuyen WHERE MaDC LIKE 'DC%';
+DELETE FROM KhoA.dbo.PhieuDieuChuyen                WHERE MaDC LIKE 'DC%';
 GO
 
 /* ---- 2. Đặt lại tồn kho VT009 về đúng con số bối cảnh của kịch bản T1 ------
@@ -95,7 +95,7 @@ GO
 
 SELECT COUNT(*) AS SoPhieuDieuChuyenConLai
 FROM   KhoA.dbo.PhieuDieuChuyen
-WHERE  MaDC LIKE 'DCA%';
+WHERE  MaDC LIKE 'DC%';
 GO
 
 PRINT N'';
