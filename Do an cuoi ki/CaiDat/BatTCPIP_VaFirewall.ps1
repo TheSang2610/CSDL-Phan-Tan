@@ -11,7 +11,7 @@
 #      Bấm Start -> gõ  powershell  -> chuột phải "Windows PowerShell"
 #      -> chọn "Run as administrator" -> rồi dán lệnh:
 #
-#      powershell -ExecutionPolicy Bypass -File "D:\CSDL PHAN TAN\Do an cuoi ki\BatTCPIP_VaFirewall.ps1"
+#      powershell -ExecutionPolicy Bypass -File "D:\CSDL PHAN TAN\Do an cuoi ki\CaiDat\BatTCPIP_VaFirewall.ps1"
 #
 #  An toàn: KHÔNG đụng tới database, Linked Server hay Replication.
 #           Chỉ đổi cách nghe cổng mạng. Đảo ngược được (xem cuối file).

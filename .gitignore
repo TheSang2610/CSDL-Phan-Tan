@@ -28,3 +28,14 @@ BT02_Nhom02/
 
 # Thu vien npm cua phan mem tram - cai lai bang lenh npm install
 node_modules/
+
+# Chi day SOURCE CODE len GitHub; tai lieu, anh chup, bao cao, slide giu tren may
+ảnh/
+Do an cuoi ki/AnhChup/
+Do an cuoi ki/ScriptSinhBaoCao/
+Do an cuoi ki/*.md
+Do an cuoi ki/*.docx
+Do an cuoi ki/*.pptx
+Do an cuoi ki/*.pdf
+# Ban build cua giao dien React - tao lai bang: cd fe && npm install && npm run build
+Do an cuoi ki/UngDungWeb/giaodien/

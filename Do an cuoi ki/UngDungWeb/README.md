@@ -27,9 +27,10 @@ với CSDL Kho Miền Bắc.
 
 ## Giao diện React
 
-Mã nguồn giao diện nằm ở `fe/src/` (React + Vite). Bản đã build nằm sẵn ở
-`giaodien/` và được `server.js` phục vụ, nên **máy chạy demo không cần build và
-không cần Internet**. Chỉ khi sửa giao diện mới phải build lại:
+Mã nguồn giao diện nằm ở `fe/src/` (React + Vite). `server.js` phục vụ bản build
+trong `giaodien/`. File nộp `DAMH_Group02.rar` đã có sẵn bản build, nên **máy chạy
+demo không cần build và không cần Internet**. Lấy code từ GitHub (không chứa bản
+build) hoặc sửa giao diện thì build một lần:
 
 ```bash
 cd fe
@@ -141,7 +142,7 @@ Cửa sổ dòng lệnh in sẵn danh sách kiểm tra. Theo thứ tự hay gặ
 
 | Hiện tượng | Cách sửa |
 |---|---|
-| `Failed to connect` | Dịch vụ SQL Server của site chưa chạy, hoặc chưa mở cổng — chạy `BatTCPIP_VaFirewall.ps1` với quyền admin |
+| `Failed to connect` | Dịch vụ SQL Server của site chưa chạy, hoặc chưa mở cổng — chạy `CaiDat\BatTCPIP_VaFirewall.ps1` với quyền admin |
 | `Login failed for user 'sa'` | Instance chưa bật Mixed Mode, hoặc mật khẩu khác `123` |
 | `Could not find stored procedure 'sp_ThongTinSite'` | Chưa chạy `SQL\12_ThuTuc_ChoUngDung.sql` trên site này |
 | Tab toàn hệ thống báo lỗi | Linked Server chưa thông, hoặc hai site kia đang tắt |

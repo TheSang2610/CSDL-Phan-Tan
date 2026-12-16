@@ -1,4 +1,4 @@
-# CSDL Phân Tán — Bài tập và Đồ án cuối kỳ
+# CSDL Phân Tán — Đồ án cuối kỳ
 
 Kho mã nguồn môn **Cơ sở dữ liệu phân tán**.
 
@@ -6,12 +6,18 @@ Kho mã nguồn môn **Cơ sở dữ liệu phân tán**.
 
 ## 📁 Cấu trúc
 
-| Thư mục | Nội dung |
-|---|---|
-| `Do an cuoi ki/` | **Đồ án cuối kỳ** — Quản lý kho vật tư đa chi nhánh (3 site) |
-| `BT01_Nhom02/` | Bài tập 1 — Phân mảnh ngang, quản lý sinh viên |
-| `BT02_Nhom02/` | Bài tập 2 — Phân mảnh ngang nguyên thủy + dẫn xuất, bán hàng |
-| `ảnh/` | Ảnh chụp quá trình cài đặt 3 instance SQL Server |
+Kho này chỉ chứa **mã nguồn**. Báo cáo, slide, ảnh chụp và tài liệu ôn tập nằm
+trong file nộp `DAMH_Group02.rar`.
+
+```
+Do an cuoi ki/
+├── SQL/                    Script tạo CSDL, phân mảnh, nhân bản, giao tác phân tán (chạy theo số thứ tự)
+├── CaiDat/                 Script cấu hình máy: TCP/IP + tường lửa, MS DTC
+│   ├── BatTCPIP_VaFirewall.ps1
+│   ├── BatMSDTC_ChoGiaoTacPhanTan.ps1
+│   └── CHAY_BAT_MSDTC.bat  (bấm đúp, tự xin quyền admin)
+└── UngDungWeb/             Phần mềm trạm: Node.js + Express (server.js) và giao diện React (fe/)
+```
 
 ---
 
@@ -80,22 +86,17 @@ Toàn bộ nằm trong `Do an cuoi ki/SQL/`.
 
 ---
 
-## 📄 Tài liệu
+## 🌐 Phần mềm trạm
 
-| File | Nội dung |
-|---|---|
-| `Do an cuoi ki/BaoCao_DoAn_CSDLPhanTan.docx` | Báo cáo đồ án (bản nộp) |
-| `Do an cuoi ki/ThuyetTrinh_Nhom02_QuanLyKhoVatTu.pptx` | Slide thuyết trình |
-| `Do an cuoi ki/KICH_BAN_DEMO_3_MAY.md` | **Cầm theo hôm demo.** Từng bước bấm trên web/SSMS, lời nói cho thầy, câu SQL chạy bên dưới mỗi nút, xử lý sự cố |
-| `Do an cuoi ki/ON_TAP_TRUY_VAN_NGAN.pdf` | **Gửi cả nhóm.** Bản rút gọn 5 trang: 16 câu phải thuộc, hỏi nhanh, mã lỗi. Nguồn: `ScriptSinhBaoCao/ontap_ngan.html` (mở bằng Edge, Ctrl+P, Lưu PDF) |
-| `Do an cuoi ki/ON_TAP_TRUY_VAN_VAN_DAP.md` | **Ôn vấn đáp.** 33 câu truy vấn thầy có thể hỏi, giải thích từng dòng, kết quả, câu trả lời, bảng tự kiểm tra |
-| `Do an cuoi ki/HOC_DOC_LUONG_VA_TRA_LOI_SQL.md` | Học luồng web → thủ tục → Linked Server, câu hỏi thầy hay hỏi |
-| `Do an cuoi ki/HUONG_DAN_NGAY_DEMO.md` | Ráp ba máy: ZeroTier, phục hồi CSDL, MS DTC, script 11 |
-| `Do an cuoi ki/GUI_CHO_BAN_KHO_B.md` · `GUI_CHO_BAN_KHO_C.md` | Hướng dẫn riêng cho máy Kho B, Kho C |
-| `Do an cuoi ki/00_ThietKe_HeThong.md` | Thiết kế: tần suất truy cập, phân mảnh, lược đồ ánh xạ, định vị |
-| `Do an cuoi ki/AnhChup/` | Ảnh minh chứng theo từng mục báo cáo |
+Đăng nhập `kho_a` / `kho_b` / `kho_c` (mật khẩu `123`): tài khoản kho nào thì
+làm việc với CSDL kho đó. Cách cài và chạy: `Do an cuoi ki/UngDungWeb/README.md`.
 
-Cần bản Word/PDF của một file `.md`: `node "Do an cuoi ki/ScriptSinhBaoCao/md2docx.js" <file.md>`.
+```bash
+cd "Do an cuoi ki/UngDungWeb"
+npm install
+cd fe && npm install && npm run build && cd ..    # build giao diện React ra giaodien/
+node server.js                                      # mở http://localhost:3000
+```
 
 ### Đưa dữ liệu về trạng thái cũ
 
