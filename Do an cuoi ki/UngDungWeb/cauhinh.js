@@ -1,47 +1,49 @@
 /* ============================================================================
    CẤU HÌNH PHẦN MỀM TRẠM
    ----------------------------------------------------------------------------
-   Mỗi trạm chạy MỘT bản phần mềm này, nối vào CSDL của chính kho mình.
-   Chọn trạm bằng biến môi trường SITE:
+   Một bản phần mềm phục vụ cả ba kho: đăng nhập bằng tài khoản của kho nào
+   thì mọi thao tác đi vào CSDL của kho đó (kho_a / kho_b / kho_c,
+   mật khẩu 123). Mỗi tab trình duyệt giữ phiên riêng, nên mở 3 tab đăng nhập
+   3 kho khác nhau cùng lúc được.
 
-        set SITE=KHO_B && node server.js
+        node server.js                     ->  http://localhost:3000
 
-   Hoặc dùng sẵn ba file  CHAY_KHO_A.bat / CHAY_KHO_B.bat / CHAY_KHO_C.bat
+   Ba file CHAY_KHO_A/B/C.bat vẫn dùng được: SITE chỉ còn quyết định cổng
+   (3001/3002/3003) và địa chỉ DIACHI áp cho kho nào.
 
    ----------------------------------------------------------------------------
    KHI BA SITE NẰM TRÊN BA MÁY THẬT
 
-   Đặt thêm biến DIACHI là IP ảo ZeroTier của máy đang chạy, ví dụ:
+   Đặt địa chỉ IP ảo ZeroTier của từng kho, ví dụ:
 
-        set SITE=KHO_B && set DIACHI=10.91.229.252 && node server.js
+        set DIACHI_KHO_B=10.91.229.252&& set DIACHI_KHO_C=10.91.229.121&& node server.js
 
    Không đặt thì mặc định 'localhost' - đúng cho trường hợp ba thể hiện nằm
    chung một máy.
    ============================================================================ */
 
-const SITE = (process.env.SITE || 'KHO_A').toUpperCase();
+const SITE = (process.env.SITE || '').trim().toUpperCase();   // tuỳ chọn; CMD giữ dấu cách trước &&
 
+/* Mỗi kho một tài khoản đăng nhập. Đăng nhập kho nào thì phần mềm nối vào CSDL của kho đó.
+   shortcut: mật khẩu để thẳng trong code cho phòng thực hành; triển khai thật phải băm và lưu trong CSDL. */
 const CAC_SITE = {
-  KHO_A: { db: 'KhoA', cong: 1440, ten: 'Kho Trung tâm',  mau: '#1f6feb' },
-  KHO_B: { db: 'KhoB', cong: 1441, ten: 'Kho Miền Bắc',   mau: '#1a7f37' },
-  KHO_C: { db: 'KhoC', cong: 1442, ten: 'Kho Miền Nam',   mau: '#9a6700' },
+  KHO_A: { db: 'KhoA', cong: 1440, ten: 'Kho Trung tâm',  mau: '#1f6feb', tenDN: 'kho_a', matKhau: '123' },
+  KHO_B: { db: 'KhoB', cong: 1441, ten: 'Kho Miền Bắc',   mau: '#1a7f37', tenDN: 'kho_b', matKhau: '123' },
+  KHO_C: { db: 'KhoC', cong: 1442, ten: 'Kho Miền Nam',   mau: '#9a6700', tenDN: 'kho_c', matKhau: '123' },
 };
 
-if (!CAC_SITE[SITE]) {
+if (SITE && !CAC_SITE[SITE]) {
   console.error(`\n  SITE='${SITE}' không hợp lệ. Chỉ nhận KHO_A, KHO_B hoặc KHO_C.\n`);
   process.exit(1);
 }
 
-const site = CAC_SITE[SITE];
-
-module.exports = {
-  SITE,
-  site,
-  cong: Number(process.env.PORT) || 3000 + Number(SITE.slice(-1).charCodeAt(0) - 64),
-  csdl: {
-    server: process.env.DIACHI || 'localhost',
-    port: site.cong,
-    database: site.db,
+/* Địa chỉ SQL Server của từng kho: DIACHI_KHO_B=10.91.229.252 ...
+   Biến DIACHI cũ vẫn dùng được, áp cho kho đặt ở SITE. Không đặt thì 'localhost'. */
+for (const [ma, s] of Object.entries(CAC_SITE)) {
+  s.csdl = {
+    server: (process.env['DIACHI_' + ma] || (ma === SITE && process.env.DIACHI) || 'localhost').trim(),
+    port: s.cong,
+    database: s.db,
     user: process.env.TAIKHOAN || 'sa',
     password: process.env.MATKHAU || '123',
     options: {
@@ -55,5 +57,10 @@ module.exports = {
     },
     pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },
     requestTimeout: 60000,   // giao tác phân tán qua mạng ảo có thể chậm
-  },
+  };
+}
+
+module.exports = {
+  CAC_SITE,
+  cong: Number(process.env.PORT) || (SITE ? 3000 + SITE.charCodeAt(4) - 64 : 3000),
 };

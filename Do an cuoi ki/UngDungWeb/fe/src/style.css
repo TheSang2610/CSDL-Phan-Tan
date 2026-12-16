@@ -157,3 +157,11 @@ footer {
   .thongso { text-align: left; }
   th, td { padding: 8px 10px; }
 }
+
+/* đăng nhập */
+#manDangNhap { position: fixed; inset: 0; z-index: 10; background: #f4f6f8; display: grid; place-items: center; }
+#manDangNhap[hidden] { display: none; }
+#formDangNhap { width: min(380px, 92vw); display: grid; gap: 12px; }
+#formDangNhap h2 { margin: 0 0 4px; }
+#formDangNhap .nut { margin: 0; }
+.nut.doikho { align-self: flex-start; white-space: nowrap; }

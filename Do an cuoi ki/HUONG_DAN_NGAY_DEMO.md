@@ -479,7 +479,7 @@ cộng thêm cho mục 3.1 và 3.2, không phải thứ chống đỡ cả đồ
 
 # PHỤ LỤC — XEM MÁY NÀO ONLINE / OFFLINE
 
-Mở phần mềm trạm (`UngDungWeb\CHAY_KHO_A.bat`, trình duyệt `http://localhost:3001`).
+Mở phần mềm trạm (`UngDungWeb\CHAY_KHO_A.bat`, trình duyệt `http://localhost:3001`, đăng nhập `kho_a` / `123`).
 Ngay dưới tên kho có thanh **"x/3 máy online"**, tự kiểm tra lại mỗi 10 giây:
 
 - chấm **xanh** `KHO_B · ONLINE 25 ms` → Linked Server tới máy đó thông

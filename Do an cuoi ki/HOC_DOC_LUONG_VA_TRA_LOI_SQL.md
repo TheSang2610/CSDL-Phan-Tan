@@ -8,11 +8,11 @@
 
 # 1. BỨC TRANH MỘT TRANG — PHẢI NHỚ THUỘC
 
-| Site | Máy vật lý | IP ZeroTier | Instance thật | Database | Cổng | Web trạm |
+| Site | Máy vật lý | IP ZeroTier | Instance thật | Database | Cổng | Đăng nhập web |
 |---|---|---|---|---|---|---|
-| KHO_A — Kho Trung tâm | Mignon | 10.91.229.18 | `Mignon\KHO_A` | `KhoA` | 1440 | `localhost:3001` |
-| KHO_B — Kho Miền Bắc | Admin-PC | 10.91.229.252 | `Admin-PC\KHO_B` | `KhoB` | 1441 | `localhost:3002` |
-| KHO_C — Kho Miền Nam | GiaBinh | 10.91.229.121 | `GiaBinh\KHO_C` | `KhoC` | 1442 | `localhost:3003` |
+| KHO_A — Kho Trung tâm | Mignon | 10.91.229.18 | `Mignon\KHO_A` | `KhoA` | 1440 | `kho_a` / `123` |
+| KHO_B — Kho Miền Bắc | Admin-PC | 10.91.229.252 | `Admin-PC\KHO_B` | `KhoB` | 1441 | `kho_b` / `123` |
+| KHO_C — Kho Miền Nam | GiaBinh | 10.91.229.121 | `GiaBinh\KHO_C` | `KhoC` | 1442 | `kho_c` / `123` |
 
 **Hai khái niệm hay bị hỏi vặn nhất:**
 

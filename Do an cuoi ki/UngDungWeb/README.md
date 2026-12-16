@@ -3,9 +3,42 @@
 Phần **Bonus** của đề cương: *"Viết phần mềm ứng dụng cho các trạm theo thiết kế
 nếu có thể"*.
 
-Mỗi kho chạy **một bản** phần mềm này trên máy của mình, nối vào cơ sở dữ liệu
-của chính kho đó. Người dùng ở kho nào chỉ thấy giao diện của kho ấy, nhưng vẫn
-tra cứu được tồn kho toàn hệ thống và điều chuyển hàng sang kho khác.
+Người dùng **đăng nhập bằng tài khoản của kho mình**; phần mềm nối vào cơ sở dữ
+liệu của chính kho đó. Người dùng ở kho nào chỉ thấy giao diện của kho ấy, nhưng
+vẫn tra cứu được tồn kho toàn hệ thống và điều chuyển hàng sang kho khác.
+
+| Tài khoản | Mật khẩu | Kho |
+|---|---|---|
+| `kho_a` | `123` | KHO_A Kho Trung tâm |
+| `kho_b` | `123` | KHO_B Kho Miền Bắc |
+| `kho_c` | `123` | KHO_C Kho Miền Nam |
+
+Mỗi tab trình duyệt giữ phiên riêng: mở 3 tab, đăng nhập 3 kho khác nhau cùng
+lúc được. Nút **"Đăng xuất / đổi kho"** ở góc phải trên để đổi kho.
+
+---
+
+## Đăng nhập
+
+Không cần chọn kho: **tài khoản quyết định kho**. Đăng nhập `kho_b` là làm việc
+với CSDL Kho Miền Bắc.
+
+---
+
+## Giao diện React
+
+Mã nguồn giao diện nằm ở `fe/src/` (React + Vite). Bản đã build nằm sẵn ở
+`giaodien/` và được `server.js` phục vụ, nên **máy chạy demo không cần build và
+không cần Internet**. Chỉ khi sửa giao diện mới phải build lại:
+
+```bash
+cd fe
+npm install
+npm run build      # ghi đè thư mục ../giaodien
+```
+
+Muốn sửa và xem ngay: chạy `node server.js` (cổng 3000) rồi `npm run dev` trong
+`fe/`, trình duyệt mở địa chỉ Vite in ra.
 
 ---
 
@@ -51,13 +84,15 @@ Bấm đúp file `.bat` tương ứng với kho của máy đó:
 | Kho Trung tâm | `CHAY_KHO_A.bat` | `http://localhost:3001` |
 | Kho Miền Bắc | `CHAY_KHO_B.bat` | `http://localhost:3002` |
 | Kho Miền Nam | `CHAY_KHO_C.bat` | `http://localhost:3003` |
+| Một web trên máy Mignon, đăng nhập 3 kho, nối sang 2 máy thật | `CHAY_3_KHO_MOT_MAY.bat` | `http://localhost:3000` (tự mở 3 tab) |
 
-Ba cổng khác nhau để mở được cả ba trạm cùng lúc trên một máy khi diễn thử.
+`SITE` trong các file `CHAY_KHO_x.bat` chỉ chọn cổng (3001/3002/3003) và kho nhận địa chỉ `DIACHI`;
+đăng nhập tài khoản kho nào cũng được.
 
-Hoặc gõ tay:
+Hoặc gõ tay (mở `http://localhost:3000`):
 
 ```bash
-set SITE=KHO_B && node server.js
+node server.js
 ```
 
 ### Khi ba site nằm trên ba máy thật
@@ -66,7 +101,7 @@ Máy nào chạy trạm của mình thì `localhost` là đúng, không phải s
 muốn nối tới máy khác mới cần:
 
 ```bash
-set SITE=KHO_B && set DIACHI=10.91.229.252 && node server.js
+set DIACHI_KHO_B=10.91.229.252&& set DIACHI_KHO_C=10.91.229.121&& node server.js
 ```
 
 ---
@@ -115,7 +150,7 @@ Cửa sổ dòng lệnh in sẵn danh sách kiểm tra. Theo thứ tự hay gặ
 
 ## Ghi chú về bảo mật
 
-Mật khẩu `sa` để thẳng trong `cauhinh.js` là lựa chọn **của phòng thực hành**,
+Mật khẩu `sa` và ba tài khoản đăng nhập để thẳng trong `cauhinh.js` là lựa chọn **của phòng thực hành**,
 giống như phần còn lại của đồ án. Môi trường thật phải đặt trong biến môi trường
 hoặc kho bí mật, và ứng dụng nên đăng nhập bằng tài khoản riêng chỉ có quyền
 `EXECUTE` trên các thủ tục — đúng bốn vai trò đã thiết kế ở Chương II.

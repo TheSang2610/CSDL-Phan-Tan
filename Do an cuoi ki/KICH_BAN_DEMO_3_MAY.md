@@ -11,11 +11,11 @@
 >
 > Ôn các câu truy vấn để trả lời vấn đáp: xem `ON_TAP_TRUY_VAN_VAN_DAP.md`.
 
-| Site | Máy | IP ZeroTier | Thể hiện | CSDL | Cổng | Web |
+| Site | Máy | IP ZeroTier | Thể hiện | CSDL | Cổng | Đăng nhập web |
 |---|---|---|---|---|---|---|
-| KHO_A Kho Trung tâm | Mignon | 10.91.229.18 | `Mignon\KHO_A` | KhoA | 1440 | `localhost:3001` |
-| KHO_B Kho Miền Bắc | Admin-PC | 10.91.229.252 | `Admin-PC\KHO_B` | KhoB | 1441 | `localhost:3002` |
-| KHO_C Kho Miền Nam | GiaBinh | 10.91.229.121 | `GiaBinh\KHO_C` | KhoC | 1442 | `localhost:3003` |
+| KHO_A Kho Trung tâm | Mignon | 10.91.229.18 | `Mignon\KHO_A` | KhoA | 1440 | `kho_a` / `123` |
+| KHO_B Kho Miền Bắc | Admin-PC | 10.91.229.252 | `Admin-PC\KHO_B` | KhoB | 1441 | `kho_b` / `123` |
+| KHO_C Kho Miền Nam | GiaBinh | 10.91.229.121 | `GiaBinh\KHO_C` | KhoC | 1442 | `kho_c` / `123` |
 
 Tài khoản SQL: `sa` / `123`. Người cầm chuột trình bày ngồi ở **máy Mignon (Kho A)**. Hai bạn giữ máy Admin-PC và GiaBinh ngồi cạnh máy mình để bật/tắt khi cần.
 
@@ -30,13 +30,45 @@ Làm theo đúng thứ tự, mỗi bước có cách kiểm tra.
 | 1 | Bật ZeroTier, cắm chung wifi/LAN | Cả 3 | Ở Mignon chạy `ping 10.91.229.252` và `ping 10.91.229.121` ra **dưới 50 ms**. Ping khoảng 2000 ms là mạng đi vòng qua relay, phải sửa mạng trước. |
 | 2 | Bấm đúp `CHAY_BAT_MSDTC.bat` | Cả 3 | Cửa sổ báo MS DTC đã bật |
 | 3 | Mở SSMS, chạy `SQL\13_DoiCheDo_MotMay_BaMay.sql` với dòng `@CheDo = 'BAMAY'` | Mignon | Bảng cuối ghi `THONG` cho `Mignon\KHO_B` và `Mignon\KHO_C` |
-| 4 | Chạy `SQL\07b_ResetDeChupLaiAnh.sql` | Mignon | VT009: `KHO_A 800`, `KHO_B 150`, `SoPhieuDieuChuyenConLai 0` |
-| 5 | Bấm đúp `UngDungWeb\CHAY_KHO_A.bat`, **không đóng cửa sổ đen** | Mignon | Mở được `http://localhost:3001` |
-| 6 | Nhìn thanh trạng thái đầu trang web | Mignon | **3/3 máy online**, dưới chip hiện IP `10.91.229.x`, không phải `localhost` |
+| 4 | Chạy `SQL\07b_ResetDeChupLaiAnh.sql` | Mignon | VT009: `KHO_A 800`, `KHO_B 150`, `KHO_C 420`, `SoPhieuDieuChuyenConLai 0` |
+| 5 | Bấm đúp `UngDungWeb\CHAY_3_KHO_MOT_MAY.bat`, **không đóng 3 cửa sổ đen**. Chi tiết ở mục 0b bên dưới | Mignon | Trình duyệt tự mở 3 tab `localhost:3000`, mỗi tab một màn hình đăng nhập |
+| 6 | Tab 1 đăng nhập `kho_a`, tab 2 `kho_b`, tab 3 `kho_c` (mật khẩu `123`). Nhìn thanh trạng thái đầu trang | Mignon | **3/3 máy online**. Ô "Máy chủ": tab 2 ghi `Admin-PC\KHO_B`, tab 3 ghi `GiaBinh\KHO_C` |
 | 7 | Mở 3 tab SSMS: `Mignon\KHO_A`, `10.91.229.252,1441`, `10.91.229.121,1442` | Mignon | Cả 3 tab kết nối được |
 | 8 | Ở tab Kho A chạy thử câu Màn 1 (bên dưới) | Mignon | Ra 3 tên máy khác nhau |
 
 Phóng to chữ SSMS (Ctrl + lăn chuột) và trình duyệt (Ctrl +) để thầy nhìn rõ.
+
+### 0b. Chạy một web trên máy Mignon, đăng nhập để chọn kho (cách khuyên dùng)
+
+Hai máy Admin-PC và GiaBinh **không cần chạy web**. Hai bạn chỉ cần bật máy, bật **ZeroTier**, **SQL Server** và đã chạy `CHAY_BAT_MSDTC.bat`. Máy Mignon chạy **một** web ở `localhost:3000`; đăng nhập tài khoản kho nào thì web đọc ghi vào SQL Server của kho đó:
+
+| Tài khoản / mật khẩu | Kho | Nối vào SQL Server của |
+|---|---|---|
+| `kho_a` / `123` | KHO_A | Mignon (ngay trên máy này) |
+| `kho_b` / `123` | KHO_B | **Admin-PC** qua ZeroTier `10.91.229.252` |
+| `kho_c` / `123` | KHO_C | **GiaBinh** qua ZeroTier `10.91.229.121` |
+
+**Cách mở:** bấm đúp `UngDungWeb\CHAY_3_KHO_MOT_MAY.bat`. File này mở 1 cửa sổ đen (là web) rồi mở 3 tab trình duyệt. Mỗi tab giữ phiên riêng, nên 3 tab đăng nhập 3 kho khác nhau cùng lúc được. Muốn đổi kho trong một tab: bấm **"Đăng xuất / đổi kho"** ở góc phải trên.
+
+**Trước khi bấm, đóng hết các cửa sổ web cũ** (`CHAY_KHO_A/B/C.bat`, cửa sổ đen cũ). Cổng 3000 đang bị chiếm thì web mới báo `EADDRINUSE`.
+
+**Cách kiểm tra đã nối đúng máy thật:** nhìn ô **"Máy chủ"** ở đầu trang.
+- Tab `kho_b` phải ghi `Admin-PC\KHO_B`, tab `kho_c` phải ghi `GiaBinh\KHO_C`.
+- Nếu ghi `Mignon\KHO_B` hoặc `Mignon\KHO_C` là đang nối vào **instance tập dượt trên máy Mignon**: web được mở thiếu địa chỉ máy thật. Đóng cửa sổ đen, chạy lại `CHAY_3_KHO_MOT_MAY.bat`.
+- Máy kia chưa bật hoặc rớt ZeroTier thì màn hình đăng nhập báo *"Đăng nhập đúng nhưng không nối được CSDL KHO_B"*: bật lại máy/ZeroTier rồi đăng nhập lại.
+
+**Tự gõ lệnh** (nếu không dùng file .bat), mở CMD trong thư mục `UngDungWeb`. Viết `&&` liền sau giá trị, không có dấu cách:
+
+```bat
+set DIACHI_KHO_B=10.91.229.252&& set DIACHI_KHO_C=10.91.229.121&& node server.js
+```
+
+**Nếu thầy hỏi "sao web 3 kho đều chạy trên một máy?":**
+> *Web chỉ là giao diện. Dữ liệu của kho B nằm thật trên máy Admin-PC, dữ liệu kho C nằm trên máy GiaBinh. Đăng nhập tài khoản kho nào thì web đọc ghi vào SQL Server của kho đó; thầy nhìn ô "Máy chủ" là thấy đang nối vào máy nào. Ở thực tế mỗi chi nhánh chạy web trên máy của mình (bấm `CHAY_KHO_B.bat` trên máy B), nhân viên đăng nhập bằng tài khoản của chi nhánh mình, code giống hệt.*
+
+Muốn chứng minh tận nơi, nhờ bạn giữ máy Admin-PC mở SSMS trên chính máy đó và chạy `SELECT * FROM KhoB.dbo.PhieuDieuChuyen` sau Màn 5.
+
+**Cách thay thế:** mỗi máy tự chạy web của mình (`CHAY_KHO_B.bat` trên Admin-PC, `CHAY_KHO_C.bat` trên GiaBinh). Máy đó phải cài Node.js và chạy `npm install` trong `UngDungWeb` trước. Nhiều bước hơn nên dễ hỏng hơn.
 
 ---
 
@@ -80,7 +112,7 @@ SELECT name AS TenLinkedServer, data_source AS DiaChiThat FROM sys.servers WHERE
 
 ## MÀN 2 — Web trạm và thanh trạng thái 3 máy (1 phút)
 
-🖱 **Bấm:** chuyển sang trình duyệt `localhost:3001`. Chỉ chuột vào thanh trạng thái đầu trang. Rê chuột lên một chip để hiện tooltip.
+🖱 **Bấm:** chuyển sang trình duyệt, tab đã đăng nhập `kho_a`. Chỉ chuột vào thanh trạng thái đầu trang. Rê chuột lên một chip để hiện tooltip. Sau đó bấm lần lượt tab `kho_b` và `kho_c`, chỉ vào ô **"Máy chủ"**: `Admin-PC\KHO_B`, `GiaBinh\KHO_C`.
 
 👀 **Thầy thấy:** "3/3 máy online", ba chip xanh `KHO_A (trạm này)`, `KHO_B`, `KHO_C`, mỗi chip có số mili giây và IP.
 
@@ -333,12 +365,13 @@ Nhớ bảo bạn **bật lại ZeroTier** ngay sau đó.
 | Thấy gì | Làm gì | Nói với thầy |
 |---|---|---|
 | Chip đỏ `Quá 8 giây không phản hồi` | Máy đó tắt, ngủ hoặc rớt ZeroTier. Bảo bạn mở lại, chờ 10 giây. | "Máy kho C vừa mất mạng, thanh trạng thái đã phát hiện." |
-| Web báo `Server web trạm đã tắt` | Lỡ đóng cửa sổ `CHAY_KHO_A.bat`. Chạy lại, trang tự hồi phục. | |
+| Web báo `Server web trạm đã tắt` | Lỡ đóng cửa sổ đen. Chạy lại `CHAY_3_KHO_MOT_MAY.bat` rồi **đăng nhập lại** từng tab (phiên mất khi tắt web). | |
+| Tab `kho_b`/`kho_c` ghi Máy chủ `Mignon\KHO_B`/`Mignon\KHO_C` | Đang nối vào instance tập dượt. Đóng cửa sổ đen, chạy lại `CHAY_3_KHO_MOT_MAY.bat`. | |
 | Tab toàn hệ thống quay lâu | Ping tới một máy quá cao. Chờ, hoặc kiểm tra ZeroTier. | |
 | Điều chuyển báo `Timeout ... 60000ms` | Mạng chậm. Giao tác đã tự rollback, dữ liệu không lệch. | "Quá thời gian chờ nên giao tác tự hủy, dữ liệu hai bên vẫn khớp." |
 | Lỗi MS DTC, `No transaction is active`, 7391, 8501 | Chạy lại `CHAY_BAT_MSDTC.bat` trên cả hai máy liên quan. | |
 | Lỗi 457 khi tự gõ `UNION ALL` | Thêm `COLLATE DATABASE_DEFAULT` sau mỗi cột chữ. | "Ba máy khác collation, em ép về cùng một collation." |
-| Số liệu không phải 800/150 | Chạy `SQL\07b_ResetDeChupLaiAnh.sql`. | |
+| Số liệu không phải 800/150/420 | Chạy `SQL\07b_ResetDeChupLaiAnh.sql` (xóa luôn mọi phiếu DCA, DCB, DCC). | |
 | Mạng chết hẳn | Chạy script 13 với `'MOTMAY'`, demo trên ba thể hiện của máy Mignon. | Nói thật là mạng có sự cố. |
 
 **Sau buổi demo:** chạy `SQL\07b_ResetDeChupLaiAnh.sql` để số liệu về mốc chuẩn.
@@ -354,7 +387,7 @@ Dùng khi hai bạn chưa bật máy. Máy Mignon đã cài sẵn đủ 3 thể 
 1. Kiểm tra 3 dịch vụ SQL đang chạy: mở PowerShell gõ `Get-Service 'MSSQL$KHO_*'`, cả 3 dòng phải `Running`.
 2. Mở SSMS, nối `Mignon\KHO_A`. Mở file `SQL\13_DoiCheDo_MotMay_BaMay.sql`, kiểm tra dòng 30 là `@CheDo VARCHAR(10) = 'MOTMAY'`, bấm F5. Bảng cuối phải ghi `THONG` cho cả hai Linked Server.
 3. Mở `SQL\07b_ResetDeChupLaiAnh.sql`, bấm F5. Phải thấy VT009 `KHO_A 800`, `KHO_B 150`.
-4. Bấm đúp `UngDungWeb\CHAY_KHO_A.bat`, mở `http://localhost:3001`. Thanh trạng thái phải **3/3 online**, dưới chip ghi `localhost,1441` và `localhost,1442`.
+4. Bấm đúp `UngDungWeb\CHAY_KHO_A.bat`, mở `http://localhost:3001`, đăng nhập `kho_a` / `123`. Thanh trạng thái phải **3/3 online**, dưới chip ghi `localhost,1441` và `localhost,1442`.
 5. Trong SSMS mở thêm 2 tab: nối `localhost,1441` (đóng vai máy Admin-PC) và `localhost,1442` (đóng vai máy GiaBinh).
 
 Sau đó tập lần lượt Màn 1 → Màn 10 như phần trên. Không cần ping, không cần ZeroTier.
