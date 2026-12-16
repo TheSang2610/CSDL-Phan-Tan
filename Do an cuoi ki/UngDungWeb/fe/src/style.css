@@ -142,7 +142,7 @@ input:focus, select:focus { outline: 2px solid var(--mau-site); outline-offset: 
   margin-top: 14px; padding: 12px 15px; border-radius: 8px;
   border-left: 4px solid; font-size: 14px; max-width: 860px;
 }
-.bao b { display: block; margin-bottom: 3px; }
+.bao > b:first-child { display: block; margin-bottom: 3px; }   /* chỉ tiêu đề xuống dòng, chữ đậm trong câu thì không */
 .bao.ok  { background: #e9f7ee; border-color: var(--xanh); color: #10532a; }
 .bao.loi { background: #fdeceb; border-color: var(--do);   color: #7a1a12; }
 .bao.tin { background: #eef4ff; border-color: var(--mau-site); color: #123a7a; }

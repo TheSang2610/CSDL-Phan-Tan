@@ -63,7 +63,7 @@ app.post('/api/dangnhap', tuyen(async (req) => {
   const s = CAC_SITE[maKho];
   if (!s || matKhau !== s.matKhau) throw new Error('Sai tên đăng nhập hoặc mật khẩu.');
   try { await layBe(maKho); }
-  catch (e) { throw new Error(`Đăng nhập đúng nhưng không nối được CSDL ${maKho} (${s.csdl.server}:${s.cong}): ${e.message}`); }
+  catch (e) { throw new Error(`Không nối được CSDL ${maKho} - ${s.ten} (${s.csdl.server}:${s.cong}). Máy của kho này đang tắt, chưa bật SQL Server hoặc rớt ZeroTier. Bật lại rồi đăng nhập lại.`); }
   const ma = crypto.randomUUID();
   PHIEN.set(ma, maKho);
   return { phien: ma, maKho };

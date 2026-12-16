@@ -36,7 +36,7 @@ function DangNhap({ xong }) {
 
   const gui = async (e) => {
     e.preventDefault();
-    setKq({ loai: 'tin', tieuDe: 'Đang nối CSDL của kho…' });
+    setKq({ loai: 'tin', tieuDe: 'Đang nối CSDL của kho…', noi: 'Máy của kho đang tắt thì sau khoảng 8 giây sẽ báo lỗi.' });
     try {
       xong((await guiJson('/api/dangnhap', { tenDN, matKhau })).phien);
     } catch (err) {

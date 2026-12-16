@@ -57,6 +57,7 @@ for (const [ma, s] of Object.entries(CAC_SITE)) {
     },
     pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },
     requestTimeout: 60000,   // giao tác phân tán qua mạng ảo có thể chậm
+    connectionTimeout: 8000, // máy kho tắt thì báo lỗi sau 8 s thay vì 15 s; lần nối đầu qua ZeroTier mất ~5 s
   };
 }
 
