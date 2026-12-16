@@ -445,14 +445,16 @@ SELECT * FROM OPENQUERY([Mignon\KHO_B], 'SELECT COUNT(*) SoDong, SUM(SoLuong) To
 **Thầy hỏi:** "Chứng minh danh mục ở 3 máy đang đồng bộ."
 
 ```sql
-SELECT 'A' AS Site, COUNT(*) AS SoVatTu, CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) AS VanTay FROM dbo.VatTu
+SELECT 'A' AS Site, COUNT(*) AS SoVatTu, CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonGia)) AS VanTay FROM dbo.VatTu
 UNION ALL
-SELECT 'B', COUNT(*), CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_B].KhoB.dbo.VatTu
+SELECT 'B', COUNT(*), CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_B].KhoB.dbo.VatTu
 UNION ALL
-SELECT 'C', COUNT(*), CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_C].KhoC.dbo.VatTu;
+SELECT 'C', COUNT(*), CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_C].KhoC.dbo.VatTu;
 ```
 
-**Đọc từng dòng:** `CHECKSUM(...)` tính một con số "vân tay" cho mỗi dòng. `CHECKSUM_AGG` gộp vân tay của cả bảng. Chỉ cần một ô khác nhau là vân tay đổi.
+**Đọc từng dòng:** `BINARY_CHECKSUM(...)` tính một con số "vân tay" cho mỗi dòng. `CHECKSUM_AGG` gộp vân tay của cả bảng. Chỉ cần một ô khác nhau là vân tay đổi.
+
+> ⚠️ Phải dùng `BINARY_CHECKSUM`, **không dùng `CHECKSUM`**. `CHECKSUM` tính chuỗi theo collation, mà máy GiaBinh dùng `Vietnamese_CI_AS`, nên máy C ra số khác dù dữ liệu giống hệt (đã thử trên 3 máy thật ngày 16/12). `BINARY_CHECKSUM` tính trên dữ liệu thô nên không bị ảnh hưởng.
 
 **Kết quả:** 3 dòng cùng `10` vật tư và **cùng một số vân tay**.
 

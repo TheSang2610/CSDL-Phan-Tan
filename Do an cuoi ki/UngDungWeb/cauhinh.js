@@ -50,6 +50,8 @@ module.exports = {
       encrypt: false,
       trustServerCertificate: true,
       enableArithAbort: true,
+      // Cột thời gian lưu giờ máy (SYSDATETIME). Mặc định mssql coi là UTC nên trình duyệt cộng thêm 7 tiếng.
+      useUTC: false,
     },
     pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },
     requestTimeout: 60000,   // giao tác phân tán qua mạng ảo có thể chậm

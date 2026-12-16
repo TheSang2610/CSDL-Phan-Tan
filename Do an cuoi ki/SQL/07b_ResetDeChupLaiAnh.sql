@@ -21,6 +21,7 @@
      Linked Server nên không phải mở thêm cửa sổ nào.
 
    LƯU Ý
+     Cũng trả KHO_C về VT009 = 420, phòng khi lúc tập demo có điều chuyển sang C.
      Chỉ đụng tới VT009 và các phiếu điều chuyển. Không xoá gì khác.
    ============================================================================ */
 
@@ -43,7 +44,9 @@ GO
 
 SELECT N'KHO_A' AS Site, MaVT, SoLuong FROM KhoA.dbo.TonKho                      WHERE MaVT = 'VT009'
 UNION ALL
-SELECT N'KHO_B',        MaVT, SoLuong FROM [Mignon\KHO_B].KhoB.dbo.TonKho        WHERE MaVT = 'VT009';
+SELECT N'KHO_B',        MaVT, SoLuong FROM [Mignon\KHO_B].KhoB.dbo.TonKho        WHERE MaVT = 'VT009'
+UNION ALL
+SELECT N'KHO_C', MaVT COLLATE DATABASE_DEFAULT, SoLuong FROM [Mignon\KHO_C].KhoC.dbo.TonKho        WHERE MaVT = 'VT009';
 GO
 
 SELECT N'KHO_A' AS LuuTai, MaDC, MaKhoNguon, MaKhoDich, SoLuong, TrangThai
@@ -57,6 +60,7 @@ GO
 
 /* ---- 1. Xoá các phiếu điều chuyển do KHO_A phát hành, ở CẢ HAI site --------
    Xoá ở kho đích trước, vì phiếu bên đó là bản sao của phiếu bên nguồn.       */
+DELETE FROM [Mignon\KHO_C].KhoC.dbo.PhieuDieuChuyen WHERE MaDC LIKE 'DCA%';
 DELETE FROM [Mignon\KHO_B].KhoB.dbo.PhieuDieuChuyen WHERE MaDC LIKE 'DCA%';
 DELETE FROM KhoA.dbo.PhieuDieuChuyen                WHERE MaDC LIKE 'DCA%';
 GO
@@ -71,16 +75,22 @@ WHERE  MaKho = 'KHO_A' AND MaVT = 'VT009';
 UPDATE [Mignon\KHO_B].KhoB.dbo.TonKho
 SET    SoLuong = 150, NgayCapNhat = SYSDATETIME()
 WHERE  MaKho = 'KHO_B' AND MaVT = 'VT009';
+
+UPDATE [Mignon\KHO_C].KhoC.dbo.TonKho
+SET    SoLuong = 420, NgayCapNhat = SYSDATETIME()
+WHERE  MaKho = 'KHO_C' AND MaVT = 'VT009';
 GO
 
 
 PRINT N'';
-PRINT N'--- SAU KHI RESET (phải là 800 / 150 và không còn phiếu DCA nào) ---';
+PRINT N'--- SAU KHI RESET (phải là 800 / 150 / 420 và không còn phiếu DCA nào) ---';
 GO
 
 SELECT N'KHO_A' AS Site, MaVT, SoLuong FROM KhoA.dbo.TonKho                      WHERE MaVT = 'VT009'
 UNION ALL
-SELECT N'KHO_B',        MaVT, SoLuong FROM [Mignon\KHO_B].KhoB.dbo.TonKho        WHERE MaVT = 'VT009';
+SELECT N'KHO_B',        MaVT, SoLuong FROM [Mignon\KHO_B].KhoB.dbo.TonKho        WHERE MaVT = 'VT009'
+UNION ALL
+SELECT N'KHO_C', MaVT COLLATE DATABASE_DEFAULT, SoLuong FROM [Mignon\KHO_C].KhoC.dbo.TonKho        WHERE MaVT = 'VT009';
 GO
 
 SELECT COUNT(*) AS SoPhieuDieuChuyenConLai

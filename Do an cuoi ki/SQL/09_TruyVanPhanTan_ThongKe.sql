@@ -373,33 +373,35 @@ PRINT N'╚═══════════════════════
 GO
 
 /* 6.1  So khớp bằng CHECKSUM_AGG - "vân tay" của toàn bộ bảng.
-        Chỉ cần MỘT ô dữ liệu lệch nhau là vân tay đổi ngay.                 */
+        Chỉ cần MỘT ô dữ liệu lệch nhau là vân tay đổi ngay.
+        Phải dùng BINARY_CHECKSUM: CHECKSUM tính chuỗi theo collation, máy
+        GiaBinh (Vietnamese_CI_AS) sẽ ra số khác dù dữ liệu giống hệt.       */
 SELECT  N'KHO_A (Publisher)' AS Site,
         COUNT(*)                                                  AS SoVatTu,
         SUM(CAST(DonGia AS BIGINT))                               AS TongDonGia,
-        CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonViTinh, DonGia, MaNCC, MucTonToiThieu)) AS VanTayBang
+        CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonViTinh, DonGia, MaNCC, MucTonToiThieu)) AS VanTayBang
 FROM    KhoA.dbo.VatTu
 UNION ALL
 SELECT  N'KHO_B (Subscriber)',
         COUNT(*), SUM(CAST(DonGia AS BIGINT)),
-        CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonViTinh, DonGia, MaNCC, MucTonToiThieu))
+        CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonViTinh, DonGia, MaNCC, MucTonToiThieu))
 FROM    [Mignon\KHO_B].KhoB.dbo.VatTu
 UNION ALL
 SELECT  N'KHO_C (Subscriber)',
         COUNT(*), SUM(CAST(DonGia AS BIGINT)),
-        CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonViTinh, DonGia, MaNCC, MucTonToiThieu))
+        CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonViTinh, DonGia, MaNCC, MucTonToiThieu))
 FROM    [Mignon\KHO_C].KhoC.dbo.VatTu;
 GO
 
 -- Kết luận tự động: ba vân tay phải bằng nhau
 WITH VT AS (
-    SELECT CHECKSUM_AGG(CHECKSUM(MaVT,TenVT,DonViTinh,DonGia,MaNCC,MucTonToiThieu)) AS V
+    SELECT CHECKSUM_AGG(BINARY_CHECKSUM(MaVT,TenVT,DonViTinh,DonGia,MaNCC,MucTonToiThieu)) AS V
     FROM KhoA.dbo.VatTu
     UNION ALL
-    SELECT CHECKSUM_AGG(CHECKSUM(MaVT,TenVT,DonViTinh,DonGia,MaNCC,MucTonToiThieu))
+    SELECT CHECKSUM_AGG(BINARY_CHECKSUM(MaVT,TenVT,DonViTinh,DonGia,MaNCC,MucTonToiThieu))
     FROM [Mignon\KHO_B].KhoB.dbo.VatTu
     UNION ALL
-    SELECT CHECKSUM_AGG(CHECKSUM(MaVT,TenVT,DonViTinh,DonGia,MaNCC,MucTonToiThieu))
+    SELECT CHECKSUM_AGG(BINARY_CHECKSUM(MaVT,TenVT,DonViTinh,DonGia,MaNCC,MucTonToiThieu))
     FROM [Mignon\KHO_C].KhoC.dbo.VatTu
 )
 SELECT  N'6.1 SO KHỚP VÂN TAY BẢNG VatTu' AS PhepKiemTra,

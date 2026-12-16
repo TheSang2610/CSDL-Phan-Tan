@@ -169,10 +169,11 @@ JOIN dbo.VatTu v ON v.MaVT = t.MaVT;</pre>
 
 <div class="cau">
 <h3>Câu 12. Ba bản danh mục có giống nhau không<span>PHẢI THUỘC</span></h3>
-<pre>SELECT 'A' Site, COUNT(*) SoVT, CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) VanTay FROM dbo.VatTu
-UNION ALL SELECT 'B', COUNT(*), CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_B].KhoB.dbo.VatTu
-UNION ALL SELECT 'C', COUNT(*), CHECKSUM_AGG(CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_C].KhoC.dbo.VatTu;</pre>
+<pre>SELECT 'A' Site, COUNT(*) SoVT, CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonGia)) VanTay FROM dbo.VatTu
+UNION ALL SELECT 'B', COUNT(*), CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_B].KhoB.dbo.VatTu
+UNION ALL SELECT 'C', COUNT(*), CHECKSUM_AGG(BINARY_CHECKSUM(MaVT, TenVT, DonGia)) FROM [Mignon\KHO_C].KhoC.dbo.VatTu;</pre>
 <p class="ra"><b>Ra:</b> 3 dòng cùng 10 vật tư, <b>cùng số vân tay</b>.</p>
+<p class="ra"><b>Lưu ý:</b> phải dùng <code>BINARY_CHECKSUM</code>. Dùng <code>CHECKSUM</code> thì máy C (collation Vietnamese) ra số khác dù dữ liệu giống hệt.</p>
 <p class="noi"><b>Nói:</b> Transactional Replication, kiểu push, một chiều A → B, C, trễ khoảng 15–20 giây. Sửa ở A rồi chờ là thấy B, C đổi theo.</p>
 </div>
 
